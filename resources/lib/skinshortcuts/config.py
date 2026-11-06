@@ -107,75 +107,23 @@ class SkinConfig:
             apply_overrides(userdata, property_schema, widgets, backgrounds) if load_user else 0
         )
 
+        icon_overrides = menu_config.icon_overrides
         template_map = {m.name: m for m in menu_config.menus if m.is_submenu}
-
-        referenced_templates: set[str] = set()
-        for menu in menu_config.menus:
-            if menu.is_submenu:
-                continue
-            for item in menu.items:
-                if item.submenu and item.submenu in template_map:
-                    referenced_templates.add(item.submenu)
-        for menu_diff in userdata.menus.values():
-            for item_diff in menu_diff.items:
-                if item_diff.submenu and item_diff.submenu in template_map:
-                    referenced_templates.add(item_diff.submenu)
+        referenced = _find_referenced_templates(menu_config.menus, userdata, template_map)
 
         menus = []
-        skin_menu_names = set()
-        top_level_names: set[str] = set()
         for menu in menu_config.menus:
-            skin_menu_names.add(menu.name)
-            if not menu.is_submenu:
-                top_level_names.add(menu.name)
-            if menu.is_submenu:
-                if menu.name in referenced_templates:
-                    continue
-                # source="N" lookups read flat keys; merge user customizations there too
-                diff = userdata.menus.get(menu.name)
-                merged = (
-                    merge_menu(menu, diff, menu_config.icon_overrides) if diff else menu
-                )
-                menus.append(merged)
-                continue
             diff = userdata.menus.get(menu.name)
-            merged = merge_menu(menu, diff, menu_config.icon_overrides)
-            menus.append(merged)
+            if not menu.is_submenu:
+                merged = merge_menu(menu, diff, icon_overrides)
+                menus.append(merged)
+                menus.extend(_expand_submenus(merged, template_map, userdata, icon_overrides))
+            elif menu.name not in referenced:
+                # source="N" lookups read flat keys; merge user customizations there too
+                menus.append(merge_menu(menu, diff, icon_overrides) if diff else menu)
 
-            for item in merged.items:
-                template_name = item.submenu or ""
-                template = template_map.get(template_name) if template_name else None
-                key = submenu_key(merged.name, item.name)
-                instance_diff = userdata.menus.get(key)
-                if template is None:
-                    if instance_diff is None:
-                        continue
-                    instance = Menu(name=key, is_submenu=True)
-                    for item_diff in instance_diff.items:
-                        instance.items.append(
-                            _create_item_from_diff(item_diff, menu_config.icon_overrides)
-                        )
-                else:
-                    instance = merge_menu(template, instance_diff, menu_config.icon_overrides)
-                    instance.name = key
-                    instance.template_origin = template_name
-                menus.append(instance)
-
-        for menu_name, menu_diff in userdata.menus.items():
-            if menu_name in skin_menu_names:
-                continue
-            # per-item submenu entries already expanded above; skip duplicates
-            if "/" in menu_name:
-                parent_name, _, _ = menu_name.partition("/")
-                if parent_name in skin_menu_names:
-                    continue
-            menu_type = "widgets" if menu_name.startswith("custom-") else None
-            user_menu = Menu(name=menu_name, is_submenu=True, menu_type=menu_type)
-            for item_diff in menu_diff.items:
-                user_menu.items.append(
-                    _create_item_from_diff(item_diff, menu_config.icon_overrides)
-                )
-            menus.append(user_menu)
+        skin_menu_names = {m.name for m in menu_config.menus}
+        menus.extend(_create_user_menus(userdata, skin_menu_names, icon_overrides))
 
         return cls(
             menus=menus,
@@ -290,6 +238,69 @@ class SkinConfig:
             for key, value in self.inherited_item_properties(item, defaults).items():
                 if key.lower() not in present and key.lower() not in written:
                     item.properties[key] = value
+
+
+def _find_referenced_templates(
+    menus: list[Menu], userdata: UserData, template_map: dict[str, Menu]
+) -> set[str]:
+    """Find the submenu templates an item links, in a top-level skin menu or in userdata."""
+    referenced: set[str] = set()
+    for menu in menus:
+        if menu.is_submenu:
+            continue
+        for item in menu.items:
+            if item.submenu and item.submenu in template_map:
+                referenced.add(item.submenu)
+    for menu_diff in userdata.menus.values():
+        for item_diff in menu_diff.items:
+            if item_diff.submenu and item_diff.submenu in template_map:
+                referenced.add(item_diff.submenu)
+    return referenced
+
+
+def _expand_submenus(
+    menu: Menu, template_map: dict[str, Menu], userdata: UserData, icon_overrides: IconOverrides
+) -> list[Menu]:
+    """Expand each item's submenu into a per-item copy, from its template or the user's items."""
+    instances = []
+    for item in menu.items:
+        template_name = item.submenu or ""
+        template = template_map.get(template_name) if template_name else None
+        key = submenu_key(menu.name, item.name)
+        instance_diff = userdata.menus.get(key)
+        if template is None:
+            if instance_diff is None:
+                continue
+            instance = Menu(name=key, is_submenu=True, items=[
+                _create_item_from_diff(item_diff, icon_overrides)
+                for item_diff in instance_diff.items
+            ])
+        else:
+            instance = merge_menu(template, instance_diff, icon_overrides)
+            instance.name = key
+            instance.template_origin = template_name
+        instances.append(instance)
+    return instances
+
+
+def _create_user_menus(
+    userdata: UserData, skin_menu_names: set[str], icon_overrides: IconOverrides
+) -> list[Menu]:
+    """Create the menus only userdata has, such as custom widget menus."""
+    menus = []
+    for menu_name, menu_diff in userdata.menus.items():
+        if menu_name in skin_menu_names:
+            continue
+        # per-item submenu entries already expanded with their parent
+        if "/" in menu_name:
+            parent_name, _, _ = menu_name.partition("/")
+            if parent_name in skin_menu_names:
+                continue
+        menu_type = "widgets" if menu_name.startswith("custom-") else None
+        menus.append(Menu(name=menu_name, is_submenu=True, menu_type=menu_type, items=[
+            _create_item_from_diff(item_diff, icon_overrides) for item_diff in menu_diff.items
+        ]))
+    return menus
 
 
 def _apply_action_overrides(menu: Menu, overrides: list[Override]) -> Menu:
