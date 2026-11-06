@@ -544,22 +544,10 @@ class TemplateBuilder:
         menu: Menu,
     ) -> dict[str, str]:
         """Build property context for a menu item, the output's suffix applied to each ref."""
-        context = with_defaults(menu.defaults.properties, item.properties)
-
-        context["index"] = str(idx)
-        context["name"] = item.name
-        context["menu"] = menu.name
+        context = self._base_context(item, idx, menu)
         context["idprefix"] = output.id_prefix
         context["id"] = f"{output.id_prefix}{idx}" if output.id_prefix else str(idx)
         context["suffix"] = output.suffix or ""
-
-        context["label"] = item.label
-        context["label2"] = item.label2
-        context["icon"] = item.icon
-        context["visible"] = item.visible
-        context["action"] = item.action
-        context["path"] = extract_path_from_action(item.action) if item.action else ""
-
         context["submenuVisibility"] = item.name
 
         self._apply_fallbacks(item, context)
@@ -1583,20 +1571,23 @@ class TemplateBuilder:
         submenu: Menu,
     ) -> dict[str, str]:
         """Build property context for a submenu item; parent properties come via $PARENT[...]."""
-        context = with_defaults(submenu.defaults.properties, sub_item.properties)
-        context["index"] = str(sub_idx)
-        context["name"] = sub_item.name
-        context["menu"] = submenu.name
-
-        context["label"] = sub_item.label
-        context["label2"] = sub_item.label2
-        context["icon"] = sub_item.icon
-        context["visible"] = sub_item.visible
-        context["action"] = sub_item.action
-        context["path"] = extract_path_from_action(sub_item.action) if sub_item.action else ""
-
+        context = self._base_context(sub_item, sub_idx, submenu)
         self._apply_fallbacks(sub_item, context)
+        return context
 
+    @staticmethod
+    def _base_context(item: MenuItem, idx: int, menu: Menu) -> dict[str, str]:
+        """Item properties over the menu defaults, plus the built-ins every item scope reads."""
+        context = with_defaults(menu.defaults.properties, item.properties)
+        context["index"] = str(idx)
+        context["name"] = item.name
+        context["menu"] = menu.name
+        context["label"] = item.label
+        context["label2"] = item.label2
+        context["icon"] = item.icon
+        context["visible"] = item.visible
+        context["action"] = item.action
+        context["path"] = extract_path_from_action(item.action) if item.action else ""
         return context
 
     def _process_items_element(

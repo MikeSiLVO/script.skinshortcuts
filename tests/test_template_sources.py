@@ -77,10 +77,10 @@ def test_item_thumb_still_reaches_the_includes(tmp_path: Path) -> None:
 
 
 def test_documented_sources_come_from_build_context() -> None:
-    """Each documented source is assigned in _build_context."""
+    """Each documented source is assigned in _build_context or the base context it starts from."""
     root = Path(__file__).resolve().parents[1]
-    source = root / "resources/lib/skinshortcuts/builders/template.py"
-    body = source.read_text(encoding="utf-8").split("def _build_context")[1]
-    body = body.split("def _build_variable")[0]
+    text = (root / "resources/lib/skinshortcuts/builders/template.py").read_text(encoding="utf-8")
+    body = text.split("def _build_context")[1].split("def _build_variable")[0]
+    body += text.split("def _base_context")[1].split("\n    def ")[0]
     missing = [key for key in RESOLVES if f'context["{key}"]' not in body]
     assert not missing, f"no longer set in _build_context: {missing}"
