@@ -242,6 +242,32 @@ def build_includes(
             home.clearProperty("skinshortcuts-isbuilding")
 
 
+def manage_menus(menu_id: str = "mainmenu", shortcuts_path: str | None = None) -> bool:
+    """Manage a menu in the management dialog, rebuilding includes when it saved changes."""
+    if not shortcuts_path:
+        shortcuts_path = get_shortcuts_path()
+
+    from .dialog import show_management_dialog
+
+    log.debug(f"Opening management dialog: menu_id={menu_id}, path={shortcuts_path}")
+    changes_saved = False
+    try:
+        changes_saved = show_management_dialog(menu_id=menu_id, shortcuts_path=shortcuts_path)
+    except Exception as e:
+        log.error(f"Error in management dialog: {e}")
+        import traceback
+        log.error(traceback.format_exc())
+    log.debug(f"Dialog returned changes_saved={changes_saved}")
+    if not changes_saved:
+        log.debug("No changes saved, skipping rebuild")
+        return False
+
+    log.debug("Changes saved, rebuilding includes")
+    result = build_includes(shortcuts_path, force=True)
+    log.debug(f"build_includes returned: {result}")
+    return True
+
+
 def clear_custom_widget(
     menu: str,
     item: str,
@@ -547,25 +573,7 @@ def _dispatch(args: dict[str, str]) -> None:
         force = args.get("force", "").lower() == "true"
         build_includes(shortcuts_path, output_path, force)
     elif action == "manage":
-        shortcuts_path = args.get("path") or get_shortcuts_path()
-        from .dialog import show_management_dialog
-
-        menu_id = args.get("menu", "mainmenu")
-        log.debug(f"Opening management dialog: menu_id={menu_id}, path={shortcuts_path}")
-        changes_saved = False
-        try:
-            changes_saved = show_management_dialog(menu_id=menu_id, shortcuts_path=shortcuts_path)
-        except Exception as e:
-            log.error(f"Error in management dialog: {e}")
-            import traceback
-            log.error(traceback.format_exc())
-        log.debug(f"Dialog returned changes_saved={changes_saved}")
-        if changes_saved:
-            log.debug("Changes saved, rebuilding includes")
-            result = build_includes(shortcuts_path, force=True)
-            log.debug(f"build_includes returned: {result}")
-        else:
-            log.debug("No changes saved, skipping rebuild")
+        manage_menus(args.get("menu", "mainmenu"), args.get("path"))
     elif action == "resetall":
         reset_all(args.get("path"))
     elif action == "resetmenus":
