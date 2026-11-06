@@ -20,7 +20,7 @@ from ..expressions import process_if_expressions, process_math_expressions
 from ..loaders.base import get_bool
 from ..log import get_logger, notify
 from ..models.menu import submenu_key
-from ..models.template import BuildMode, TemplateProperty
+from ..models.template import BuildMode
 
 log = get_logger("TemplateBuilder")
 
@@ -36,6 +36,7 @@ if TYPE_CHECKING:
         SubmenuTemplate,
         Template,
         TemplateOutput,
+        TemplateProperty,
         TemplateSchema,
         TemplateVar,
         VariableDefinition,
@@ -568,35 +569,18 @@ class TemplateBuilder:
 
         for ref in template.preset_refs:
             effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
-            condition = ref.condition
-            if condition:
-                condition = self._expand_expressions(condition)
-                if effective_suffix:
-                    condition = suffix_condition(condition, effective_suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
-            self._apply_preset(ref, item, context, effective_suffix)
+            if self._condition_holds(ref.condition, item, context, effective_suffix):
+                self._apply_preset(ref, item, context, effective_suffix)
 
         for ref in template.preset_group_refs:
             effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
-            condition = ref.condition
-            if condition:
-                condition = self._expand_expressions(condition)
-                if effective_suffix:
-                    condition = suffix_condition(condition, effective_suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
-            self._apply_preset_group(ref, item, context, effective_suffix)
+            if self._condition_holds(ref.condition, item, context, effective_suffix):
+                self._apply_preset_group(ref, item, context, effective_suffix)
 
         for ref in template.property_groups:
             effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
-            condition = ref.condition
-            if condition:
-                condition = self._expand_expressions(condition)
-                if effective_suffix:
-                    condition = suffix_condition(condition, effective_suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
+            if not self._condition_holds(ref.condition, item, context, effective_suffix):
+                continue
             prop_group = self.schema.get_property_group(ref.name)
             if prop_group:
                 self._apply_property_group(prop_group, item, context, effective_suffix)
@@ -612,10 +596,8 @@ class TemplateBuilder:
         parent_item: MenuItem | None = None,
     ) -> ET.Element | None:
         """Build a Kodi <variable> element, $PARENT[] resolving in items scope."""
-        if var_def.condition:
-            condition = self._expand_expressions(var_def.condition)
-            if not self._eval_condition(condition, item, context):
-                return None
+        if not self._condition_holds(var_def.condition, item, context):
+            return None
 
         if var_def.content is None:
             return None
@@ -735,15 +717,13 @@ class TemplateBuilder:
         parent_item: MenuItem | None = None,
         _chain: tuple[str, ...] = (),
     ) -> None:
-        """Build variables from a variableGroup reference."""
+        """Build variables from a variableGroup reference, nested groups included."""
         if group_ref.name in _chain:
             written = f'<variableGroup content="{group_ref.name}"/>'
             self._warn_circular("Variable Group", written, _chain, group_ref.name)
             return
-        if group_ref.condition:
-            condition = self._expand_expressions(group_ref.condition)
-            if not self._eval_condition(condition, item, context):
-                return
+        if not self._condition_holds(group_ref.condition, item, context):
+            return
 
         var_group = self.schema.get_variable_group(group_ref.name)
         if not var_group:
@@ -763,13 +743,8 @@ class TemplateBuilder:
             )
 
         for var_ref in var_group.references:
-            condition = var_ref.condition
-            if condition:
-                condition = self._expand_expressions(condition)
-                if suffix:
-                    condition = suffix_condition(condition, suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
+            if not self._condition_holds(var_ref.condition, item, context, suffix):
+                continue
 
             var_def = self.schema.get_variable_definition(var_ref.name)
             if not var_def:
@@ -869,12 +844,8 @@ class TemplateBuilder:
         suffix: str = "",
     ) -> str | None:
         """Resolve a property value, applying any suffix to its condition and source names."""
-        if prop.condition:
-            condition = self._expand_expressions(prop.condition)
-            if suffix:
-                condition = suffix_condition(condition, suffix)
-            if not self._eval_condition(condition, item, context):
-                return None
+        if not self._condition_holds(prop.condition, item, context, suffix):
+            return None
 
         if prop.from_source:
             source = suffix_property(prop.from_source, suffix)
@@ -925,12 +896,8 @@ class TemplateBuilder:
     ) -> str | None:
         """Resolve a var to its first matching value, resolving $PROPERTY[...] inside it."""
         for val in var.values:
-            if val.condition:
-                condition = self._expand_expressions(val.condition)
-                if suffix:
-                    condition = suffix_condition(condition, suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
+            if not self._condition_holds(val.condition, item, context, suffix):
+                continue
 
             value = val.value
             if "$PROPERTY[" in value:
@@ -956,26 +923,11 @@ class TemplateBuilder:
         for prop in prop_group.properties:
             if prop.name in resolved_props:
                 continue
-            from_source = prop.from_source
-            condition = prop.condition
-
-            if suffix:
-                from_source = suffix_property(from_source, suffix)
-                if condition:
-                    condition = self._expand_expressions(condition)
-                    condition = suffix_condition(condition, suffix)
-
-            modified_prop = TemplateProperty(
-                name=prop.name,
-                value=prop.value,
-                from_source=from_source,
-                condition=condition,
-            )
-            value = self._resolve_property(modified_prop, item, context)
+            value = self._resolve_property(prop, item, context, suffix)
             if value is None:
                 continue
             resolved_props.add(prop.name)
-            if from_source or prop.name not in context:
+            if prop.from_source or prop.name not in context:
                 self._set_template_value(context, prop.name, value)
 
         for var in prop_group.vars:
@@ -998,16 +950,7 @@ class TemplateBuilder:
         suffix = override_suffix if override_suffix else ref.suffix
 
         for row in preset.rows:
-            if row.condition:
-                condition = self._expand_expressions(row.condition)
-                if suffix:
-                    condition = suffix_condition(condition, suffix)
-                if self._eval_condition(condition, item, context):
-                    for attr_name, attr_value in row.values.items():
-                        if attr_name not in context:
-                            self._set_template_value(context, attr_name, attr_value)
-                    return
-            else:
+            if self._condition_holds(row.condition, item, context, suffix):
                 for attr_name, attr_value in row.values.items():
                     if attr_name not in context:
                         self._set_template_value(context, attr_name, attr_value)
@@ -1028,12 +971,8 @@ class TemplateBuilder:
         suffix = override_suffix if override_suffix else ref.suffix
 
         for child in group.children:
-            if child.condition:
-                condition = self._expand_expressions(child.condition)
-                if suffix:
-                    condition = suffix_condition(condition, suffix)
-                if not self._eval_condition(condition, item, context):
-                    continue
+            if not self._condition_holds(child.condition, item, context, suffix):
+                continue
 
             if child.preset_name:
                 preset = self.schema.get_preset(child.preset_name)
@@ -1066,13 +1005,7 @@ class TemplateBuilder:
     ) -> dict[str, str] | None:
         """Get matching values from a preset (first matching row)."""
         for row in preset.rows:
-            if row.condition:
-                condition = self._expand_expressions(row.condition)
-                if suffix:
-                    condition = suffix_condition(condition, suffix)
-                if self._eval_condition(condition, item, context):
-                    return row.values
-            else:
+            if self._condition_holds(row.condition, item, context, suffix):
                 return row.values
         return None
 
@@ -1100,14 +1033,7 @@ class TemplateBuilder:
                     continue
 
                 for rule in fallback.rules:
-                    if rule.condition:
-                        condition = self._expand_expressions(rule.condition)
-                        if suffix:
-                            condition = suffix_condition(condition, suffix)
-                        if self._eval_condition(condition, item, context):
-                            context[suffixed_prop] = rule.value
-                            break
-                    else:
+                    if self._condition_holds(rule.condition, item, context, suffix):
                         context[suffixed_prop] = rule.value
                         break
 
@@ -1117,13 +1043,18 @@ class TemplateBuilder:
 
     def _check_conditions(self, conditions: list[str], item: MenuItem, suffix: str = "") -> bool:
         """Check that all template conditions match, any suffix applied to their names."""
-        for cond in conditions:
-            expanded = self._expand_expressions(cond)
-            if suffix:
-                expanded = suffix_condition(expanded, suffix)
-            if not self._eval_condition(expanded, item, {}):
-                return False
-        return True
+        return all(self._condition_holds(cond, item, {}, suffix) for cond in conditions)
+
+    def _condition_holds(
+        self, condition: str, item: MenuItem, context: dict[str, str], suffix: str = ""
+    ) -> bool:
+        """Whether a condition holds for the item, with any suffix applied; an empty one holds."""
+        if not condition:
+            return True
+        condition = self._expand_expressions(condition)
+        if suffix:
+            condition = suffix_condition(condition, suffix)
+        return self._eval_condition(condition, item, context)
 
     def _has_required_submenus(self, template: Template, item: MenuItem) -> bool:
         """Whether an insertion's submenu has items; a template needing none counts as yes."""
@@ -1289,10 +1220,8 @@ class TemplateBuilder:
                 elem.text = ""
             include_name = elem.get("include")
             if include_name:
-                condition = suffix_condition(
-                    self._expand_expressions(elem.get("condition", "")), context["suffix"]
-                )
-                if condition and not self._eval_condition(condition, item, context):
+                condition = elem.get("condition", "")
+                if not self._condition_holds(condition, item, context, context["suffix"]):
                     elem.set("_skinshortcuts_remove", "true")
                     elem.attrib.pop("include", None)
                     elem.attrib.pop("condition", None)
