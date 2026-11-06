@@ -295,8 +295,6 @@ def reset_all(shortcuts_path: str | None = None) -> bool:
     if not IN_KODI:
         return False
 
-    import xbmcgui
-
     if not xbmcgui.Dialog().yesno(
         xbmc.getLocalizedString(13007),
         LANGUAGE(32191),
@@ -355,11 +353,9 @@ def view_select(
 
 
 def reset_views(shortcuts_path: str | None = None) -> bool:
-    """Reset all view selections to defaults after confirming."""
+    """Reset all view selections to skin defaults after confirming."""
     if not IN_KODI:
         return False
-
-    import xbmcgui
 
     if not xbmcgui.Dialog().yesno(
         xbmc.getLocalizedString(13007),
@@ -383,11 +379,9 @@ def reset_views(shortcuts_path: str | None = None) -> bool:
 
 
 def reset_menus(shortcuts_path: str | None = None) -> bool:
-    """Reset all menu selections to defaults after confirming, keeping view selections."""
+    """Reset all menu selections to skin defaults after confirming, keeping view selections."""
     if not IN_KODI:
         return False
-
-    import xbmcgui
 
     if not xbmcgui.Dialog().yesno(
         xbmc.getLocalizedString(13007),
@@ -405,6 +399,59 @@ def reset_menus(shortcuts_path: str | None = None) -> bool:
 
     if shortcuts_path is None:
         shortcuts_path = get_shortcuts_path()
+
+    build_includes(shortcuts_path, force=True)
+    return True
+
+
+def reset_single_menu(
+    menu: str, include_submenus: bool = False, shortcuts_path: str | None = None
+) -> bool:
+    """Reset one menu to skin defaults after confirming, with its submenus when asked."""
+    if not IN_KODI or not menu:
+        return False
+
+    message = LANGUAGE(32194) % menu if include_submenus else LANGUAGE(32195) % menu
+    if not xbmcgui.Dialog().yesno(xbmc.getLocalizedString(13007), message):
+        return False
+
+    from .manager import MenuManager
+
+    if not shortcuts_path:
+        shortcuts_path = get_shortcuts_path()
+
+    manager = MenuManager(shortcuts_path)
+    if include_submenus:
+        manager.reset_menu_tree(menu)
+    else:
+        manager.reset_menu(menu)
+    if not manager.save():
+        return False
+
+    build_includes(shortcuts_path, force=True)
+    return True
+
+
+def reset_submenus(shortcuts_path: str | None = None) -> bool:
+    """Reset every submenu to skin defaults after confirming."""
+    if not IN_KODI:
+        return False
+
+    if not xbmcgui.Dialog().yesno(
+        xbmc.getLocalizedString(13007),
+        LANGUAGE(32196),
+    ):
+        return False
+
+    from .manager import MenuManager
+
+    if not shortcuts_path:
+        shortcuts_path = get_shortcuts_path()
+
+    manager = MenuManager(shortcuts_path)
+    manager.reset_all_submenus()
+    if not manager.save():
+        return False
 
     build_includes(shortcuts_path, force=True)
     return True
@@ -532,37 +579,13 @@ def _dispatch(args: dict[str, str]) -> None:
             shortcuts_path=args.get("path"),
         )
     elif action == "reset":
-        menu = args.get("menu", "")
-        if menu:
-            import xbmcgui
-            include_subs = args.get("submenus", "").lower() == "true"
-            prompt_msg = (
-                LANGUAGE(32194) % menu
-                if include_subs
-                else LANGUAGE(32195) % menu
-            )
-            if xbmcgui.Dialog().yesno(xbmc.getLocalizedString(13007), prompt_msg):
-                from .manager import MenuManager
-                shortcuts_path = args.get("path") or get_shortcuts_path()
-                manager = MenuManager(shortcuts_path)
-                if include_subs:
-                    manager.reset_menu_tree(menu)
-                else:
-                    manager.reset_menu(menu)
-                if manager.save():
-                    build_includes(shortcuts_path, force=True)
+        reset_single_menu(
+            args.get("menu", ""),
+            include_submenus=args.get("submenus", "").lower() == "true",
+            shortcuts_path=args.get("path"),
+        )
     elif action == "resetsubmenus":
-        import xbmcgui
-        if xbmcgui.Dialog().yesno(
-            xbmc.getLocalizedString(13007),
-            LANGUAGE(32196),
-        ):
-            from .manager import MenuManager
-            shortcuts_path = args.get("path") or get_shortcuts_path()
-            manager = MenuManager(shortcuts_path)
-            manager.reset_all_submenus()
-            if manager.save():
-                build_includes(shortcuts_path, force=True)
+        reset_submenus(args.get("path"))
     elif action == "clear":
         clear_custom_widget(
             menu=args.get("menu", ""),
