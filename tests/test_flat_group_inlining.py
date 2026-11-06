@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from skinshortcuts.dialog.pickers import PickersMixin
+from skinshortcuts.dialog.pickers import PickerKind, PickersMixin
 from skinshortcuts.models.widget import Widget, WidgetGroup
+
+_KIND = PickerKind(name="widget", leaf=Widget, group=WidgetGroup, leaf_icon="DefaultAddonNone.png")
 
 
 class _Picker(PickersMixin):
@@ -45,7 +47,7 @@ def test_flat_group_children_inline_when_condition_passes():
     items = [_widget("top"), flat_group]
 
     result = picker._filter_picker_items(
-        items, {"slot": "home"}, leaf_types=(Widget,), group_types=(WidgetGroup,)
+        items, {"slot": "home"}, _KIND
     )
 
     assert [getattr(i, "name", None) for i in result] == ["top", "a", "b"]
@@ -63,7 +65,7 @@ def test_flat_group_hidden_when_condition_fails():
     items = [_widget("top"), flat_group]
 
     result = picker._filter_picker_items(
-        items, {"slot": "other"}, leaf_types=(Widget,), group_types=(WidgetGroup,)
+        items, {"slot": "other"}, _KIND
     )
 
     assert [getattr(i, "name", None) for i in result] == ["top"]
@@ -80,7 +82,7 @@ def test_folder_group_not_inlined():
     items = [folder, _widget("top")]
 
     result = picker._filter_picker_items(
-        items, {}, leaf_types=(Widget,), group_types=(WidgetGroup,)
+        items, {}, _KIND
     )
 
     assert [type(i).__name__ for i in result] == ["WidgetGroup", "Widget"]
@@ -103,7 +105,7 @@ def test_nested_flat_groups_expand_recursively():
     items = [_widget("a"), outer]
 
     result = picker._filter_picker_items(
-        items, {}, leaf_types=(Widget,), group_types=(WidgetGroup,)
+        items, {}, _KIND
     )
 
     assert [getattr(i, "name", None) for i in result] == ["a", "b", "c", "d"]
@@ -122,7 +124,7 @@ def test_child_conditions_still_apply_when_inlined():
     )
 
     result = picker._filter_picker_items(
-        [flat_group], {"show": "true"}, leaf_types=(Widget,), group_types=(WidgetGroup,)
+        [flat_group], {"show": "true"}, _KIND
     )
 
     assert [getattr(i, "name", None) for i in result] == ["visible"]

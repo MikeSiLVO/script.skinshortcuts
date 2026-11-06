@@ -4,9 +4,9 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from skinshortcuts.dialog import pickers
-from skinshortcuts.dialog.pickers import PickersMixin, stamp_picker_props
-from skinshortcuts.models.menu import Content, Shortcut
-from skinshortcuts.models.widget import Widget
+from skinshortcuts.dialog.pickers import PickerKind, PickersMixin, stamp_picker_props
+from skinshortcuts.models.menu import Content, Shortcut, ShortcutGroup
+from skinshortcuts.models.widget import Widget, WidgetGroup
 from skinshortcuts.providers.content import ResolvedShortcut
 
 
@@ -51,10 +51,10 @@ class _Picker(PickersMixin):
 
 def _stamped(picker, leaf, resolver, prop="path", target="video"):
     """Property stamped on each addons picker item, by item name."""
-    items = picker._filter_picker_items(
-        [Content(source="addons", target=target)], {},
-        leaf_types=(leaf,), group_types=(), content_resolver=resolver,
-    )
+    group = WidgetGroup if leaf is Widget else ShortcutGroup
+    kind = PickerKind(name=leaf.__name__.lower(), leaf=leaf, group=group, leaf_icon="",
+                      resolver=resolver)
+    items = picker._filter_picker_items([Content(source="addons", target=target)], {}, kind)
     out = {}
     for it in items:
         li = _FakeLI()

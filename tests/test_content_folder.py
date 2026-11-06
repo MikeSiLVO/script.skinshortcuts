@@ -4,7 +4,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from skinshortcuts.dialog import pickers
-from skinshortcuts.dialog.pickers import PickersMixin
+from skinshortcuts.dialog.pickers import PickerKind, PickersMixin
 from skinshortcuts.models.menu import Content, Shortcut, ShortcutGroup
 from skinshortcuts.providers.content import ResolvedShortcut
 
@@ -32,10 +32,11 @@ class _Picker(PickersMixin):
         self.menu_id = ""
 
 
-def _folder_group(label, items, icon, path):
-    """Folder group the picker wraps folder content in."""
-    return ShortcutGroup(name=f"folder-{label}", label=label,
-                         icon=icon or "DefaultFolder.png", items=items, path=path)
+def _kind(picker):
+    """Kind the shortcut picker hands its levels."""
+    return PickerKind(name="shortcut", leaf=Shortcut, group=ShortcutGroup,
+                      leaf_icon="DefaultShortcut.png",
+                      resolver=picker._resolve_content_to_shortcuts)
 
 
 def test_addons_folder_wraps_placeholder_and_takes_icon():
@@ -43,11 +44,7 @@ def test_addons_folder_wraps_placeholder_and_takes_icon():
     content = Content(source="addons", target="video",
                       folder="Video Add-ons", icon="special://skin/vid.png")
     with patch.object(pickers, "ContentProvider", _FakeProvider):
-        items = picker._filter_picker_items(
-            [content], {}, leaf_types=(Shortcut,), group_types=(),
-            content_resolver=picker._resolve_content_to_shortcuts,
-            create_folder_group=_folder_group,
-        )
+        items = picker._filter_picker_items([content], {}, _kind(picker))
 
     assert len(items) == 1, "folder should be the single top-level item"
     folder = items[0]
@@ -67,11 +64,7 @@ def _placeholder(content: Content, **parent):
     """The placeholder the shortcut picker builds for a content element."""
     picker = _Picker()
     with patch.object(pickers, "ContentProvider", _FakeProvider):
-        items = picker._filter_picker_items(
-            [content], {}, leaf_types=(Shortcut,), group_types=(),
-            content_resolver=picker._resolve_content_to_shortcuts,
-            create_folder_group=_folder_group, **parent,
-        )
+        items = picker._filter_picker_items([content], {}, _kind(picker), **parent)
     return next(it for it in items if it.name.startswith("content-placeholder-"))
 
 
@@ -99,10 +92,7 @@ def test_addons_without_folder_keeps_flat_layout():
     picker = _Picker()
     with patch.object(pickers, "ContentProvider", _FakeProvider):
         items = picker._filter_picker_items(
-            [Content(source="addons", target="video")], {},
-            leaf_types=(Shortcut,), group_types=(),
-            content_resolver=picker._resolve_content_to_shortcuts,
-            create_folder_group=_folder_group,
+            [Content(source="addons", target="video")], {}, _kind(picker)
         )
 
     names = [it.name for it in items]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import time
 import zlib
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Literal
 
@@ -76,13 +77,25 @@ def _log_slow_resolve(content: Content, rows: int, start: float) -> None:
         )
 
 
-def picker_kind(leaf_types: tuple) -> str:
-    """The skinshortcuts-picker value for a hierarchy picker, from what it is picking."""
-    if Widget in leaf_types:
-        return "widget"
-    if Background in leaf_types:
-        return "background"
-    return "shortcut"
+@dataclass(frozen=True)
+class PickerKind:
+    """Settings fixed per hierarchy picker kind and shared by all its levels."""
+
+    name: str
+    leaf: type[Any]
+    group: type[Any]
+    leaf_icon: str
+    resolver: Callable[[Content], list] | None = None
+
+    def folder_group(self, label: str, items: list, icon: str, path: str) -> Any:
+        """Wrap a folder content element's rows in this picker's group model."""
+        return self.group(
+            name=f"folder-{label}",
+            label=label,
+            icon=icon or "DefaultFolder.png",
+            items=items,
+            path=path,
+        )
 
 
 @contextlib.contextmanager
@@ -393,24 +406,14 @@ class PickersMixin:
         self, groups: list[Shortcut | ShortcutGroup | Content | Input], item_props: dict[str, str]
     ) -> Shortcut | None:
         """Pick a shortcut from groupings using generic hierarchy picker."""
-        result = self._pick_from_hierarchy(
-            groups,
-            item_props,
-            title=LANGUAGE(32043),
-            leaf_types=(Shortcut,),
-            group_types=(ShortcutGroup,),
-            default_leaf_icon="DefaultShortcut.png",
-            default_group_icon="DefaultFolder.png",
-            show_none=False,
-            content_resolver=self._resolve_content_to_shortcuts,
-            create_folder_group=lambda label, items, icon, path: ShortcutGroup(
-                name=f"folder-{label}",
-                label=label,
-                icon=icon or "DefaultFolder.png",
-                items=items,
-                path=path,
-            ),
+        kind = PickerKind(
+            name="shortcut",
+            leaf=Shortcut,
+            group=ShortcutGroup,
+            leaf_icon="DefaultShortcut.png",
+            resolver=self._resolve_content_to_shortcuts,
         )
+        result = self._pick_from_hierarchy(groups, item_props, kind, title=LANGUAGE(32043))
         return result if isinstance(result, Shortcut) else None
 
     def _pick_widget_from_groups(
@@ -423,28 +426,21 @@ class PickersMixin:
         """Pick a widget from groupings. False when the user picks "None"."""
         current_widget = item_props.get(slot, "")
         items = self._filter_widgets_by_slot(items, slot)
-
-        result = self._pick_from_hierarchy(
+        kind = PickerKind(
+            name="widget",
+            leaf=Widget,
+            group=WidgetGroup,
+            leaf_icon="DefaultAddonNone.png",
+            resolver=self._resolve_content_to_widgets,
+        )
+        return self._pick_from_hierarchy(
             items,
             item_props,
+            kind,
             title=title or LANGUAGE(32044),
-            leaf_types=(Widget,),
-            group_types=(WidgetGroup,),
-            default_leaf_icon="DefaultAddonNone.png",
-            default_group_icon="DefaultFolder.png",
             show_none=True,
             current_value=current_widget,
-            content_resolver=self._resolve_content_to_widgets,
-            create_folder_group=lambda label, grp_items, icon, path: WidgetGroup(
-                name=f"folder-{label}",
-                label=label,
-                icon=icon or "DefaultFolder.png",
-                items=grp_items,
-                path=path,
-            ),
         )
-
-        return result
 
     def _get_content_provider(self) -> ContentProvider:
         """One provider per dialog, so its cache outlives a single picker redraw."""
@@ -623,26 +619,19 @@ class PickersMixin:
         self,
         items: list,
         item_props: dict[str, str],
+        kind: PickerKind,
         *,
         title: str = "",
-        leaf_types: tuple = (Shortcut,),
-        group_types: tuple = (ShortcutGroup,),
-        default_leaf_icon: str = "DefaultShortcut.png",
-        default_group_icon: str = "DefaultFolder.png",
         show_none: bool = False,
         current_value: str = "",
-        content_resolver: Callable[[Content], list] | None = None,
-        create_folder_group: Callable[[str, list, str, str], Any] | None = None,
         positions: dict[str, int] | None = None,
     ) -> Any | None | Literal[False]:
         """Pick from a hierarchy with back navigation. False when the user picks "None"."""
         positions = {} if positions is None else positions
         start = time.monotonic()
-        visible_items = self._filter_picker_items(
-            items, item_props, leaf_types, group_types, content_resolver, create_folder_group
-        )
+        visible_items = self._filter_picker_items(items, item_props, kind)
         log.debug(
-            f"picker: {picker_kind(leaf_types)} root rows={len(visible_items)} "
+            f"picker: {kind.name} root rows={len(visible_items)} "
             f"built in {_elapsed_ms(start):.0f}ms"
         )
 
@@ -678,20 +667,20 @@ class PickersMixin:
                     label = LANGUAGE(32058)
                 else:
                     label = resolve_label(vis_item.label)
-                if isinstance(vis_item, group_types):
+                if isinstance(vis_item, kind.group):
                     label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else default_group_icon
+                    icon = vis_item.icon if vis_item.icon else "DefaultFolder.png"
                 else:
                     if not is_placeholder and _drills_down(vis_item):
                         label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else default_leaf_icon
+                    icon = vis_item.icon if vis_item.icon else kind.leaf_icon
                 listitem = xbmcgui.ListItem(label, offscreen=True)
                 listitem.setArt({"icon": resolve_label(overrides.get(icon, icon))})
-                stamp_picker_props(listitem, vis_item, item_props, content_resolver)
+                stamp_picker_props(listitem, vis_item, item_props, kind.resolver)
                 listitems.append(listitem)
 
             selected = picker_select(
-                picker_kind(leaf_types),
+                kind.name,
                 title or LANGUAGE(32181),
                 listitems,
                 useDetails=True,
@@ -714,7 +703,7 @@ class PickersMixin:
                     return result
                 continue
 
-            if isinstance(selected_item, leaf_types):
+            if isinstance(selected_item, kind.leaf):
                 is_browsable_shortcut = (
                     isinstance(selected_item, Shortcut)
                     and not selected_item.name.startswith(PLACEHOLDER_PREFIX)
@@ -744,16 +733,7 @@ class PickersMixin:
                 return selected_item
 
             result = self._pick_from_hierarchy_group(
-                selected_item,
-                item_props,
-                leaf_types=leaf_types,
-                group_types=group_types,
-                default_leaf_icon=default_leaf_icon,
-                default_group_icon=default_group_icon,
-                content_resolver=content_resolver,
-                create_folder_group=create_folder_group,
-                positions=positions,
-                level=f"/{selected}",
+                selected_item, item_props, kind, positions, f"/{selected}"
             )
 
             if result is not None:
@@ -763,21 +743,14 @@ class PickersMixin:
         self,
         group,
         item_props: dict[str, str],
-        *,
-        leaf_types: tuple,
-        group_types: tuple,
-        default_leaf_icon: str,
-        default_group_icon: str,
-        content_resolver: Callable[[Content], list] | None = None,
-        create_folder_group: Callable[[str, list, str, str], Any] | None = None,
+        kind: PickerKind,
         positions: dict[str, int],
         level: str,
     ) -> Any | None:
         """Pick from items within a group with back navigation."""
         start = time.monotonic()
         visible_items = self._filter_picker_items(
-            group.items, item_props, leaf_types, group_types, content_resolver,
-            create_folder_group, parent_label=group.label, parent_icon=group.icon,
+            group.items, item_props, kind, parent_label=group.label, parent_icon=group.icon
         )
         log.debug(
             f"picker: {group.name} rows={len(visible_items)} built in {_elapsed_ms(start):.0f}ms"
@@ -800,25 +773,25 @@ class PickersMixin:
                     label = LANGUAGE(32058)
                 else:
                     label = resolve_label(vis_item.label)
-                if isinstance(vis_item, group_types):
+                if isinstance(vis_item, kind.group):
                     label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else default_group_icon
+                    icon = vis_item.icon if vis_item.icon else "DefaultFolder.png"
                 else:
                     if not is_placeholder and _drills_down(vis_item):
                         label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else default_leaf_icon
+                    icon = vis_item.icon if vis_item.icon else kind.leaf_icon
                 listitem = xbmcgui.ListItem(label, offscreen=True)
                 listitem.setArt({"icon": resolve_label(overrides.get(icon, icon))})
-                stamp_picker_props(listitem, vis_item, item_props, content_resolver)
+                stamp_picker_props(listitem, vis_item, item_props, kind.resolver)
                 listitems.append(listitem)
 
             title = resolve_label(group.label)
             selected = picker_select(
-                picker_kind(leaf_types), title, listitems, useDetails=True, preselect=preselect
+                kind.name, title, listitems, useDetails=True, preselect=preselect
             )
 
             if selected == -1:
-                return None  # Go back
+                return None
 
             preselect = selected
             positions[level] = selected
@@ -830,7 +803,7 @@ class PickersMixin:
                     return result
                 continue
 
-            if isinstance(selected_item, leaf_types):
+            if isinstance(selected_item, kind.leaf):
                 is_browsable_shortcut = (
                     isinstance(selected_item, Shortcut)
                     and not selected_item.name.startswith(PLACEHOLDER_PREFIX)
@@ -860,16 +833,7 @@ class PickersMixin:
                 return selected_item
 
             result = self._pick_from_hierarchy_group(
-                selected_item,
-                item_props,
-                leaf_types=leaf_types,
-                group_types=group_types,
-                default_leaf_icon=default_leaf_icon,
-                default_group_icon=default_group_icon,
-                content_resolver=content_resolver,
-                create_folder_group=create_folder_group,
-                positions=positions,
-                level=f"{level}/{selected}",
+                selected_item, item_props, kind, positions, f"{level}/{selected}"
             )
 
             if result is not None:
@@ -879,14 +843,11 @@ class PickersMixin:
         self,
         items: list,
         item_props: dict[str, str],
-        leaf_types: tuple,
-        group_types: tuple,
-        content_resolver: Callable[[Content], list] | None = None,
-        create_folder_group: Callable[[str, list, str, str], Any] | None = None,
+        kind: PickerKind,
         parent_label: str = "",
         parent_icon: str = "",
     ) -> list:
-        """Filter and resolve picker items by condition and visibility."""
+        """Filter and resolve picker items by condition and visibility, inlining flat groups."""
         visible_items = []
 
         for item in items:
@@ -895,24 +856,24 @@ class PickersMixin:
                     continue
                 if item.visible and not check_visible(item.visible):
                     continue
-                if content_resolver:
+                if kind.resolver:
                     start = time.monotonic()
-                    resolved = content_resolver(item)
+                    resolved = kind.resolver(item)
                     _log_slow_resolve(item, len(resolved), start)
                     placeholder = _browse_placeholder_for_content(
                         item,
-                        as_widget=Widget in leaf_types,
+                        as_widget=kind.leaf is Widget,
                         parent_label=parent_label,
                         parent_icon=parent_icon,
                     )
                     overrides = self._icon_overrides()
                     if placeholder:
                         placeholder.icon = overrides.get(placeholder.icon, placeholder.icon)
-                    if item.folder and (resolved or placeholder) and create_folder_group:
+                    if item.folder and (resolved or placeholder):
                         if placeholder:
                             resolved = [placeholder, *resolved]
                         visible_items.append(
-                            create_folder_group(
+                            kind.folder_group(
                                 item.folder, resolved, item.icon, _content_folder_path(item)
                             )
                         )
@@ -921,20 +882,17 @@ class PickersMixin:
                             visible_items.append(placeholder)
                         if resolved:
                             visible_items.extend(resolved)
-            elif isinstance(item, (Input, *leaf_types, *group_types)):
+            elif isinstance(item, (Input, kind.leaf, kind.group)):
                 if not check_visible(getattr(item, "visible", "")):
                     continue
                 condition = getattr(item, "condition", "")
                 if condition and not evaluate_condition(condition, item_props):
                     continue
-                if isinstance(item, group_types) and getattr(item, "flat", False):
+                if isinstance(item, kind.group) and getattr(item, "flat", False):
                     expanded = self._filter_picker_items(
                         item.items,
                         item_props,
-                        leaf_types,
-                        group_types,
-                        content_resolver,
-                        create_folder_group,
+                        kind,
                         parent_label=getattr(item, "label", "") or parent_label,
                         parent_icon=getattr(item, "icon", "") or parent_icon,
                     )
@@ -1131,14 +1089,17 @@ class PickersMixin:
             xbmcgui.Dialog().notification(LANGUAGE(32152), LANGUAGE(32153))
             return None
 
+        kind = PickerKind(
+            name="background",
+            leaf=Background,
+            group=BackgroundGroup,
+            leaf_icon="DefaultPicture.png",
+        )
         return self._pick_from_hierarchy(
             groupings,
             item_props,
+            kind,
             title=title or LANGUAGE(32045),
-            leaf_types=(Background,),
-            group_types=(BackgroundGroup,),
-            default_leaf_icon="DefaultPicture.png",
-            default_group_icon="DefaultFolder.png",
             show_none=True,
             current_value=current_value,
             positions=positions,
