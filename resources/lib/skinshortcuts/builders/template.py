@@ -903,7 +903,7 @@ class TemplateBuilder:
         item: MenuItem,
         context: dict[str, str],
     ) -> str:
-        """Substitute $PROPERTY[...] in text during context building."""
+        """Substitute $PROPERTY[...] from the context, then the item's own properties."""
 
         def replace_property(match: re.Match) -> str:
             return lookup(match.group(1), context, item.properties) or ""
@@ -916,7 +916,7 @@ class TemplateBuilder:
         parent_context: dict[str, str] | None,
         parent_item: MenuItem,
     ) -> str:
-        """Substitute $PARENT[...] in text during items template processing."""
+        """Substitute $PARENT[...] from the parent's context, then the parent item."""
 
         def replace_parent(match: re.Match) -> str:
             name = match.group(1)
@@ -1642,27 +1642,14 @@ class TemplateBuilder:
         parent_context: dict[str, str] | None = None,
         parent_item: MenuItem | None = None,
     ) -> str:
-        """Substitute $EXP, $PARENT, $PROPERTY, $MATH then $IF in text, in that order."""
+        """Substitute $EXP, $PARENT, $PROPERTY, $MATH then $IF, in that order."""
         if "$EXP[" in text:
             text = self._expand_expressions(text)
             text = self._strip_nosuffix_markers(text)
 
         if parent_item is not None:
-
-            def replace_parent(match: re.Match) -> str:
-                prop_name = match.group(1)
-                if prop_name == "label" and not (parent_context and prop_name in parent_context):
-                    return parent_item.label
-                if prop_name == "name" and not (parent_context and prop_name in parent_context):
-                    return parent_item.name
-                return lookup(prop_name, parent_context or {}, parent_item.properties) or ""
-
-            text = _PARENT_PATTERN.sub(replace_parent, text)
-
-        def replace_property(match: re.Match) -> str:
-            return lookup(match.group(1), context, item.properties) or ""
-
-        text = _PROPERTY_PATTERN.sub(replace_property, text)
+            text = self._substitute_parent_refs(text, parent_context, parent_item)
+        text = self._substitute_property_refs(text, item, context)
 
         properties = {**item.properties, **context}
         if parent_context:
