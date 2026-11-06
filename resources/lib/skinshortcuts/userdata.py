@@ -259,6 +259,11 @@ def merge_items(
     for new_item in new_items:
         items.append(_create_item_from_diff(new_item, icon_overrides))
 
+    return _apply_positions(items, diff_map)
+
+
+def _apply_positions(items: list[MenuItem], diff_map: dict[str, MenuItemDiff]) -> list[MenuItem]:
+    """Apply saved positions to items, filling the gaps with unpositioned items in order."""
     positioned_items: dict[int, MenuItem] = {}
     unpositioned_items: list[MenuItem] = []
 
