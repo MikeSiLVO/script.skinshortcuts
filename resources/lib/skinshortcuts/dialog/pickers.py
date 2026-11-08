@@ -658,26 +658,7 @@ class PickersMixin:
                 none_item.setArt({"icon": resolve_label(none_icon)})
                 listitems.append(none_item)
 
-            for vis_item in visible_items:
-                is_placeholder = (
-                    isinstance(vis_item, (Shortcut, Widget))
-                    and vis_item.name.startswith(PLACEHOLDER_PREFIX)
-                )
-                if is_placeholder:
-                    label = LANGUAGE(32058)
-                else:
-                    label = resolve_label(vis_item.label)
-                if isinstance(vis_item, kind.group):
-                    label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else "DefaultFolder.png"
-                else:
-                    if not is_placeholder and _drills_down(vis_item):
-                        label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else kind.leaf_icon
-                listitem = xbmcgui.ListItem(label, offscreen=True)
-                listitem.setArt({"icon": resolve_label(overrides.get(icon, icon))})
-                stamp_picker_props(listitem, vis_item, item_props, kind.resolver)
-                listitems.append(listitem)
+            listitems.extend(self._picker_rows(visible_items, item_props, kind))
 
             selected = picker_select(
                 kind.name,
@@ -695,45 +676,8 @@ class PickersMixin:
 
             preselect = selected
             positions[""] = selected
-            selected_item = visible_items[selected - offset]
-
-            if isinstance(selected_item, Input):
-                result = self._handle_input_selection(selected_item)
-                if result is not None:
-                    return result
-                continue
-
-            if isinstance(selected_item, kind.leaf):
-                is_browsable_shortcut = (
-                    isinstance(selected_item, Shortcut)
-                    and not selected_item.name.startswith(PLACEHOLDER_PREFIX)
-                    and self._is_browsable(selected_item)
-                )
-                if is_browsable_shortcut:
-                    browse_info = self._get_browse_info_from_shortcut(selected_item)
-                    if browse_info:
-                        browse_path, target_window = browse_info
-                        result = self._browse_path(
-                            browse_path,
-                            title=resolve_label(selected_item.label),
-                            target_window=target_window,
-                            source_media=selected_item.source_media,
-                            icon=selected_item.icon,
-                        )
-                        if result is not None:
-                            return result
-                        continue
-
-                if isinstance(selected_item, Widget) and self._is_browsable(selected_item):
-                    result = self._browse_widget_path(selected_item)
-                    if result is not None:
-                        return result
-                    continue
-
-                return selected_item
-
-            result = self._pick_from_hierarchy_group(
-                selected_item, item_props, kind, positions, f"/{selected}"
+            result = self._open_selected(
+                visible_items[selected - offset], item_props, kind, positions, f"/{selected}"
             )
 
             if result is not None:
@@ -760,30 +704,9 @@ class PickersMixin:
             xbmcgui.Dialog().notification(LANGUAGE(32141), LANGUAGE(32142))
             return None
 
-        overrides = self._icon_overrides()
         preselect = positions.get(level, -1)
         while True:
-            listitems = []
-            for vis_item in visible_items:
-                is_placeholder = (
-                    isinstance(vis_item, (Shortcut, Widget))
-                    and vis_item.name.startswith(PLACEHOLDER_PREFIX)
-                )
-                if is_placeholder:
-                    label = LANGUAGE(32058)
-                else:
-                    label = resolve_label(vis_item.label)
-                if isinstance(vis_item, kind.group):
-                    label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else "DefaultFolder.png"
-                else:
-                    if not is_placeholder and _drills_down(vis_item):
-                        label = f"{label} >"
-                    icon = vis_item.icon if vis_item.icon else kind.leaf_icon
-                listitem = xbmcgui.ListItem(label, offscreen=True)
-                listitem.setArt({"icon": resolve_label(overrides.get(icon, icon))})
-                stamp_picker_props(listitem, vis_item, item_props, kind.resolver)
-                listitems.append(listitem)
+            listitems = self._picker_rows(visible_items, item_props, kind)
 
             title = resolve_label(group.label)
             selected = picker_select(
@@ -795,49 +718,73 @@ class PickersMixin:
 
             preselect = selected
             positions[level] = selected
-            selected_item = visible_items[selected]
-
-            if isinstance(selected_item, Input):
-                result = self._handle_input_selection(selected_item)
-                if result is not None:
-                    return result
-                continue
-
-            if isinstance(selected_item, kind.leaf):
-                is_browsable_shortcut = (
-                    isinstance(selected_item, Shortcut)
-                    and not selected_item.name.startswith(PLACEHOLDER_PREFIX)
-                    and self._is_browsable(selected_item)
-                )
-                if is_browsable_shortcut:
-                    browse_info = self._get_browse_info_from_shortcut(selected_item)
-                    if browse_info:
-                        browse_path, target_window = browse_info
-                        result = self._browse_path(
-                            browse_path,
-                            title=resolve_label(selected_item.label),
-                            target_window=target_window,
-                            source_media=selected_item.source_media,
-                            icon=selected_item.icon,
-                        )
-                        if result is not None:
-                            return result
-                        continue
-
-                if isinstance(selected_item, Widget) and self._is_browsable(selected_item):
-                    result = self._browse_widget_path(selected_item)
-                    if result is not None:
-                        return result
-                    continue
-
-                return selected_item
-
-            result = self._pick_from_hierarchy_group(
-                selected_item, item_props, kind, positions, f"{level}/{selected}"
+            result = self._open_selected(
+                visible_items[selected], item_props, kind, positions, f"{level}/{selected}"
             )
 
             if result is not None:
                 return result
+
+    def _picker_rows(
+        self, visible_items: list, item_props: dict[str, str], kind: PickerKind
+    ) -> list:
+        """ListItems the select dialog shows for one picker level."""
+        overrides = self._icon_overrides()
+        listitems = []
+        for vis_item in visible_items:
+            is_placeholder = (
+                isinstance(vis_item, (Shortcut, Widget))
+                and vis_item.name.startswith(PLACEHOLDER_PREFIX)
+            )
+            if is_placeholder:
+                label = LANGUAGE(32058)
+            else:
+                label = resolve_label(vis_item.label)
+            if isinstance(vis_item, kind.group):
+                label = f"{label} >"
+                icon = vis_item.icon if vis_item.icon else "DefaultFolder.png"
+            else:
+                if not is_placeholder and _drills_down(vis_item):
+                    label = f"{label} >"
+                icon = vis_item.icon if vis_item.icon else kind.leaf_icon
+            listitem = xbmcgui.ListItem(label, offscreen=True)
+            listitem.setArt({"icon": resolve_label(overrides.get(icon, icon))})
+            stamp_picker_props(listitem, vis_item, item_props, kind.resolver)
+            listitems.append(listitem)
+        return listitems
+
+    def _open_selected(
+        self, item, item_props: dict[str, str], kind: PickerKind,
+        positions: dict[str, int], level: str,
+    ) -> Any | None:
+        """Open the selected row, or return it as the pick; None when the user backs out."""
+        if isinstance(item, Input):
+            return self._handle_input_selection(item)
+
+        if not isinstance(item, kind.leaf):
+            return self._pick_from_hierarchy_group(item, item_props, kind, positions, level)
+
+        is_browsable_shortcut = (
+            isinstance(item, Shortcut)
+            and not item.name.startswith(PLACEHOLDER_PREFIX)
+            and self._is_browsable(item)
+        )
+        if is_browsable_shortcut:
+            browse_info = self._get_browse_info_from_shortcut(item)
+            if browse_info:
+                browse_path, target_window = browse_info
+                return self._browse_path(
+                    browse_path,
+                    title=resolve_label(item.label),
+                    target_window=target_window,
+                    source_media=item.source_media,
+                    icon=item.icon,
+                )
+
+        if isinstance(item, Widget) and self._is_browsable(item):
+            return self._browse_widget_path(item)
+
+        return item
 
     def _filter_picker_items(
         self,
