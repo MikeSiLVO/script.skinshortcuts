@@ -84,20 +84,27 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
         ]
         items[0].setArt({"icon": "DefaultFolder.png"})
         items[1].setArt({"icon": "DefaultAddonProgram.png"})
+        items[0].setProperty("name", "library")
+        items[1].setProperty("name", "plugins")
 
         plugin_overrides = _get_all_plugin_overrides(userdata)
-        if plugin_overrides:
-            for plugin_id in sorted(plugin_overrides):
-                item = xbmcgui.ListItem(LANGUAGE(32189) % plugin_id, offscreen=True)
-                item.setArt({"icon": "DefaultAddonVideo.png"})
-                items.append(item)
+        for plugin_id in sorted(plugin_overrides):
+            item = xbmcgui.ListItem(LANGUAGE(32189) % plugin_id, offscreen=True)
+            item.setArt({"icon": "DefaultAddonVideo.png"})
+            item.setProperty("name", plugin_id)
+            item.setProperty("reset", "true")
+            items.append(item)
 
         reset_library = xbmcgui.ListItem(LANGUAGE(32164), offscreen=True)
         reset_library.setArt({"icon": "DefaultIconWarning.png"})
+        reset_library.setProperty("name", "library")
+        reset_library.setProperty("reset", "true")
         items.append(reset_library)
 
         reset_plugins = xbmcgui.ListItem(LANGUAGE(32165), offscreen=True)
         reset_plugins.setArt({"icon": "DefaultIconWarning.png"})
+        reset_plugins.setProperty("name", "plugins")
+        reset_plugins.setProperty("reset", "true")
         items.append(reset_plugins)
 
         selected = picker_select("viewmenu", LANGUAGE(32185), items, useDetails=True)
@@ -154,6 +161,7 @@ def _browse_source_menu(
             item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
             item.setLabel2(view_label)
             item.setArt({"icon": content.icon or "DefaultFolder.png"})
+            item.setProperty("name", content.name)
             items.append(item)
 
         selected = picker_select("content", title, items, useDetails=True)
@@ -169,7 +177,7 @@ def _browse_source_menu(
 
 
 def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
-    """Browse plugins submenu with add override option."""
+    """Browse plugin content types and the view set for each, plus a row to add an override."""
     changed = False
 
     while True:
@@ -189,6 +197,7 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
             item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
             item.setLabel2(view_label)
             item.setArt({"icon": content.icon or "DefaultFolder.png"})
+            item.setProperty("name", content.name)
             items.append(item)
 
         add_override = xbmcgui.ListItem(f"{LANGUAGE(32166)} >", offscreen=True)
@@ -224,7 +233,7 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
     for plugin_id, plugin_name in plugins:
         item = xbmcgui.ListItem(plugin_name, offscreen=True)
         item.setArt({"icon": f"special://home/addons/{plugin_id}/icon.png"})
-        item.setProperty("addon_id", plugin_id)
+        item.setProperty("name", plugin_id)
         items.append(item)
 
     selected = picker_select("addon", LANGUAGE(32169), items, useDetails=True)
@@ -237,6 +246,7 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
     for content in config.content_rules:
         item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
         item.setArt({"icon": content.icon or "DefaultFolder.png"})
+        item.setProperty("name", content.name)
         content_items.append(item)
 
     content_selected = picker_select("content", LANGUAGE(32186), content_items, useDetails=True)
@@ -281,8 +291,11 @@ def _pick_view_for_content(
         item = xbmcgui.ListItem(label, offscreen=True)
         if view.id == default_view:
             item.setLabel2(xbmc.getLocalizedString(571))
+            item.setProperty("default", "true")
         icon = view.icon or "DefaultFolder.png"
         item.setArt({"icon": icon, "thumb": icon})
+        item.setProperty("name", view.id)
+        item.setProperty("content", content.name)
         items.append(item)
 
     title = LANGUAGE(32199) % resolve_label(content.label)

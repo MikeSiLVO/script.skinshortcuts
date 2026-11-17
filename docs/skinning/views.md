@@ -14,6 +14,7 @@ Configure automatic view selection based on content type.
 * [Generated Expressions](#generated-expressions)
 * [RunScript Commands](#runscript-commands)
 * [Window Properties](#window-properties)
+* [List Item Properties](#list-item-properties)
 * [Skin Integration](#skin-integration)
 
 ---
@@ -236,6 +237,24 @@ Set view for specific addon:
 |----------|--------|-------------|
 | `SkinShortcuts.ViewDialog` | Home | Set to `true` while view dialog is open |
 | `skinshortcuts-picker` | Home | `viewmenu` on the top level, `content` on a content type list, `view` on a view list, `addon` on the add-on list; see [Which picker is open](management-dialog.md#which-picker-is-open) |
+
+---
+
+## List Item Properties
+
+Each row in the view dialog carries these properties:
+
+| Property | Picker | Description |
+|----------|--------|-------------|
+| `ListItem.Property(name)` | viewmenu | `library`, `plugins`, or the add-on ID a reset row clears |
+| `ListItem.Property(reset)` | viewmenu | `true` on rows that reset views |
+| `ListItem.Property(name)` | content | Content `name`; empty on the row that adds an add-on override |
+| `ListItem.Property(name)` | view | View `id` |
+| `ListItem.Property(content)` | view | Content `name` the view is picked for |
+| `ListItem.Property(default)` | view | `true` on the default view |
+| `ListItem.Property(name)` | addon | Add-on ID |
+
+On a view list, `ListItem.IsSelected` is true on the view in use, which also has focus when the list opens.
 
 ---
 
