@@ -804,31 +804,9 @@ class PickersMixin:
                 if item.visible and not check_visible(item.visible):
                     continue
                 if kind.resolver:
-                    start = time.monotonic()
-                    resolved = kind.resolver(item)
-                    _log_slow_resolve(item, len(resolved), start)
-                    placeholder = _browse_placeholder_for_content(
-                        item,
-                        as_widget=kind.leaf is Widget,
-                        parent_label=parent_label,
-                        parent_icon=parent_icon,
+                    visible_items.extend(
+                        self._expand_content(item, kind.resolver, kind, parent_label, parent_icon)
                     )
-                    overrides = self._icon_overrides()
-                    if placeholder:
-                        placeholder.icon = overrides.get(placeholder.icon, placeholder.icon)
-                    if item.folder and (resolved or placeholder):
-                        if placeholder:
-                            resolved = [placeholder, *resolved]
-                        visible_items.append(
-                            kind.folder_group(
-                                item.folder, resolved, item.icon, _content_folder_path(item)
-                            )
-                        )
-                    else:
-                        if placeholder:
-                            visible_items.append(placeholder)
-                        if resolved:
-                            visible_items.extend(resolved)
             elif isinstance(item, (Input, kind.leaf, kind.group)):
                 if not check_visible(getattr(item, "visible", "")):
                     continue
@@ -848,6 +826,33 @@ class PickersMixin:
                 visible_items.append(item)
 
         return visible_items
+
+    def _expand_content(
+        self,
+        content: Content,
+        resolver: Callable[[Content], list],
+        kind: PickerKind,
+        parent_label: str,
+        parent_icon: str,
+    ) -> list:
+        """Expand <content> element to picker rows, placeholder first, inside its folder if set."""
+        start = time.monotonic()
+        resolved = resolver(content)
+        _log_slow_resolve(content, len(resolved), start)
+        placeholder = _browse_placeholder_for_content(
+            content,
+            as_widget=kind.leaf is Widget,
+            parent_label=parent_label,
+            parent_icon=parent_icon,
+        )
+        if placeholder:
+            overrides = self._icon_overrides()
+            placeholder.icon = overrides.get(placeholder.icon, placeholder.icon)
+        items = [placeholder, *resolved] if placeholder else list(resolved)
+        if content.folder and items:
+            path = _content_folder_path(content)
+            return [kind.folder_group(content.folder, items, content.icon, path)]
+        return items
 
     def _handle_input_selection(self, input_item: Input) -> Shortcut | None:
         """Handle selection of an Input item by showing keyboard."""
