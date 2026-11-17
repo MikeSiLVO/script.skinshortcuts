@@ -171,6 +171,22 @@ def _collection(result: dict | None, key: str) -> list:
     return result.get(key) or []
 
 
+def _favourites_action(fav: dict) -> str:
+    """The action a Kodi favourite runs, by its type; empty for no target or unknown type."""
+    fav_type = fav.get("type", "")
+    path = fav.get("path", "")
+    if fav_type == "window":
+        window = fav.get("window", "")
+        param = fav.get("windowparameter", "")
+        if not window:
+            return ""
+        return f"ActivateWindow({window},{param},return)" if param else f"ActivateWindow({window})"
+    builtins = {"media": "PlayMedia", "script": "RunScript", "androidapp": "StartAndroidActivity"}
+    if fav_type in builtins and path:
+        return f"{builtins[fav_type]}({path})"
+    return ""
+
+
 class ContentProvider:
     """Provider that resolves dynamic content references to shortcuts."""
 
@@ -443,37 +459,13 @@ class ContentProvider:
         shortcuts = []
         for fav in favourites:
             title = fav.get("title", "")
-            fav_type = fav.get("type", "")
-            thumb = fav.get("thumbnail", "")
-
-            action = ""
-            if fav_type == "media":
-                path = fav.get("path", "")
-                if path:
-                    action = f"PlayMedia({path})"
-            elif fav_type == "window":
-                window = fav.get("window", "")
-                param = fav.get("windowparameter", "")
-                if window:
-                    if param:
-                        action = f"ActivateWindow({window},{param},return)"
-                    else:
-                        action = f"ActivateWindow({window})"
-            elif fav_type == "script":
-                path = fav.get("path", "")
-                if path:
-                    action = f"RunScript({path})"
-            elif fav_type == "androidapp":
-                path = fav.get("path", "")
-                if path:
-                    action = f"StartAndroidActivity({path})"
-
+            action = _favourites_action(fav)
             if title and action:
                 shortcuts.append(
                     ResolvedShortcut(
                         label=title,
                         action=action,
-                        icon=thumb or "DefaultFavourites.png",
+                        icon=fav.get("thumbnail", "") or "DefaultFavourites.png",
                     )
                 )
 
