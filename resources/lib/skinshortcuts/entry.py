@@ -137,7 +137,7 @@ def build_includes(
     output_path: str | None = None,
     force: bool = False,
 ) -> bool:
-    """Build includes.xml from skin config files, reloading the skin when the output changes."""
+    """Build includes.xml unless up to date, reloading the skin when the output changes."""
     from .exceptions import ConfigError
 
     log.debug(f"build_includes called: path={shortcuts_path}, output={output_path}, force={force}")
@@ -195,14 +195,17 @@ def build_includes(
             log.error("Could not determine output paths")
             return False
 
-        previous = {
-            out_path: hash_file(Path(out_path) / INCLUDES_FILE) for out_path in output_paths
-        }
-
+        includes_hashes: dict[str, str] = {}
+        output_changed = False
         for out_path in output_paths:
             output_file = Path(out_path) / INCLUDES_FILE
+            previous = hash_file(output_file)
             config.build_includes(str(output_file))
             log.info(f"Generated: {output_file}")
+            includes_hash = hash_file(output_file)
+            if includes_hash:
+                includes_hashes[f"includes:{out_path}"] = includes_hash
+            output_changed = output_changed or includes_hash != previous
 
         from .userdata import save_userdata
 
@@ -210,17 +213,7 @@ def build_includes(
             log.info(f"Applied {config.migrated} skin override(s) to userdata")
 
         hashes = generate_config_hashes(shortcuts_path)
-
-        output_changed = False
-        for out_path in output_paths:
-            output_file = Path(out_path) / INCLUDES_FILE
-            includes_hash = hash_file(output_file)
-            if includes_hash:
-                hashes[f"includes:{out_path}"] = includes_hash
-                log.debug(f"Stored includes hash for {out_path}")
-            if includes_hash != previous[out_path]:
-                output_changed = True
-
+        hashes.update(includes_hashes)
         write_hashes(hashes)
         log.debug("Saved config hashes")
 
