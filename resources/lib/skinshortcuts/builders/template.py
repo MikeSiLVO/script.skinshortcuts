@@ -50,6 +50,19 @@ _EXP_PATTERN = re.compile(r"\$EXP\[([^\]]+)\]")
 _INCLUDE_PATTERN = re.compile(r"\$INCLUDE\[([^\]]+)\]")
 
 
+def _replace_marker(
+    parent: ET.Element, index: int, marker: ET.Element, replacements: list[ET.Element]
+) -> None:
+    """Replace a marker with elements in its place, its tail moved after the last one."""
+    tail = marker.tail
+    parent.remove(marker)
+    for offset, replacement in enumerate(replacements):
+        parent.insert(index + offset, replacement)
+    if tail and replacements:
+        last = replacements[-1]
+        last.tail = (last.tail or "") + tail
+
+
 class TemplateBuilder:
     """Builds Kodi includes from v3 templates."""
 
@@ -1314,22 +1327,13 @@ class TemplateBuilder:
                 finally:
                     self._include_chain.pop()
                 if expanded is not None:
-                    tail = child.tail
-                    elem.remove(child)
-
                     if wrap:
                         include_elem = ET.Element("include")
                         include_elem.set("name", include_name)
-                        for inc_child in list(expanded):
-                            include_elem.append(inc_child)
-                        include_elem.tail = tail
-                        elem.insert(i, include_elem)
+                        include_elem.extend(list(expanded))
+                        _replace_marker(elem, i, child, [include_elem])
                     else:
-                        for j, inc_child in enumerate(list(expanded)):
-                            elem.insert(i + j, inc_child)
-                        if tail and len(expanded) > 0:
-                            last_child = elem[i + len(expanded) - 1]
-                            last_child.tail = (last_child.tail or "") + tail
+                        _replace_marker(elem, i, child, list(expanded))
             else:
                 elem.remove(child)
 
@@ -1413,13 +1417,7 @@ class TemplateBuilder:
                     )
                     expanded_controls.append(cloned)
 
-            tail = child.tail
-            elem.remove(child)
-            for j, ctrl in enumerate(expanded_controls):
-                elem.insert(i + j, ctrl)
-            if tail and expanded_controls:
-                last = expanded_controls[-1]
-                last.tail = (last.tail or "") + tail
+            _replace_marker(elem, i, child, expanded_controls)
 
     def _handle_skinshortcuts_onclick(
         self,
@@ -1434,21 +1432,14 @@ class TemplateBuilder:
                 children_to_replace.append((i, child))
 
         for i, child in reversed(children_to_replace):
-            all_actions = onclick_actions(item, menu)
-
-            tail = child.tail
-            elem.remove(child)
-
-            for j, act in enumerate(all_actions):
+            onclicks = []
+            for act in onclick_actions(item, menu):
                 onclick = ET.Element("onclick")
                 onclick.text = act.action
                 if act.condition:
                     onclick.set("condition", act.condition)
-                elem.insert(i + j, onclick)
-
-            if tail and all_actions:
-                last_onclick = elem[i + len(all_actions) - 1]
-                last_onclick.tail = (last_onclick.tail or "") + tail
+                onclicks.append(onclick)
+            _replace_marker(elem, i, child, onclicks)
 
     def _apply_items_transformations_from_definition(
         self,
