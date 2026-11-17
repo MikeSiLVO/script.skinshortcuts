@@ -1333,72 +1333,77 @@ class TemplateBuilder:
                 children_to_replace.append((i, child, insert_name))
 
         for i, child, insert_name in reversed(children_to_replace):
-            items_def = self.schema.get_items_template(insert_name)
-            if not items_def:
-                self._warn_missing_insert(insert_name)
+            insert = self._resolve_insert(insert_name, item, context)
+            if insert is None:
                 elem.remove(child)
                 continue
+            items_def, submenu = insert
+            expanded = self._expand_insert(items_def, submenu, context, item, variable_map)
+            _replace_marker(elem, i, child, expanded)
 
-            if items_def.condition and not self._eval_condition(
-                items_def.condition, item, context
-            ):
-                elem.remove(child)
+    def _resolve_insert(
+        self, insert_name: str, item: MenuItem, context: dict[str, str]
+    ) -> tuple[ItemsDefinition, Menu] | None:
+        """Resolve insert to items template and submenu, None if skipped; warns on unknown name."""
+        items_def = self.schema.get_items_template(insert_name)
+        if not items_def:
+            self._warn_missing_insert(insert_name)
+            return None
+        if items_def.condition and not self._eval_condition(items_def.condition, item, context):
+            return None
+        submenu_id = f"{item.name}.{items_def.get_source()}"
+        submenu = self._menu_map.get(submenu_id)
+        if not submenu:
+            log.debug(f"Submenu '{submenu_id}' not found for items iteration")
+            return None
+        if not submenu.items:
+            log.debug(f"Submenu '{submenu_id}' has no items")
+            return None
+        return items_def, submenu
+
+    def _expand_insert(
+        self,
+        items_def: ItemsDefinition,
+        submenu: Menu,
+        context: dict[str, str],
+        item: MenuItem,
+        variable_map: dict[str, ET.Element] | None,
+    ) -> list[ET.Element]:
+        """Expand controls per enabled submenu item its filter passes, building their variables."""
+        if items_def.controls is None:
+            return []
+        output_elems = list(items_def.controls)
+
+        expanded_controls: list[ET.Element] = []
+        for sub_idx, sub_item in enumerate(submenu.items, start=1):
+            if sub_item.disabled:
                 continue
 
-            source = items_def.get_source()
-            submenu_id = f"{item.name}.{source}"
-            submenu = self._menu_map.get(submenu_id)
-
-            if not submenu:
-                log.debug(f"Submenu '{submenu_id}' not found for items iteration")
-                elem.remove(child)
-                continue
-            if not submenu.items:
-                log.debug(f"Submenu '{submenu_id}' has no items")
-                elem.remove(child)
+            if items_def.filter and not self._eval_condition(items_def.filter, sub_item, {}):
                 continue
 
-            if items_def.controls is None:
-                elem.remove(child)
-                continue
+            sub_context = self._build_items_context(sub_item, sub_idx, submenu)
 
-            output_elems = list(items_def.controls)
+            self._apply_items_transformations_from_definition(
+                sub_context, sub_item, items_def, context, item
+            )
 
-            expanded_controls: list[ET.Element] = []
-            for sub_idx, sub_item in enumerate(submenu.items, start=1):
-                if sub_item.disabled:
-                    continue
-
-                if items_def.filter and not self._eval_condition(
-                    items_def.filter, sub_item, {}
-                ):
-                    continue
-
-                sub_context = self._build_items_context(sub_item, sub_idx, submenu)
-
-                self._apply_items_transformations_from_definition(
-                    sub_context, sub_item, items_def, context, item
-                )
-
-                if variable_map is not None:
-                    for group_ref in items_def.variable_groups:
-                        self._build_variable_group(
-                            group_ref,
-                            sub_context,
-                            sub_item,
-                            variable_map,
-                            parent_context=context,
-                            parent_item=item,
-                        )
-
-                for out_elem in output_elems:
-                    cloned = copy.deepcopy(out_elem)
-                    self._process_items_element(
-                        cloned, sub_context, context, sub_item, item
+            if variable_map is not None:
+                for group_ref in items_def.variable_groups:
+                    self._build_variable_group(
+                        group_ref,
+                        sub_context,
+                        sub_item,
+                        variable_map,
+                        parent_context=context,
+                        parent_item=item,
                     )
-                    expanded_controls.append(cloned)
 
-            _replace_marker(elem, i, child, expanded_controls)
+            for out_elem in output_elems:
+                cloned = copy.deepcopy(out_elem)
+                self._process_items_element(cloned, sub_context, context, sub_item, item)
+                expanded_controls.append(cloned)
+        return expanded_controls
 
     def _handle_skinshortcuts_onclick(
         self,
