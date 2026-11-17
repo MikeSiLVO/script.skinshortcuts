@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -230,6 +230,16 @@ def keep_first(found: dict, key: Any, value: Any, kind: str, path: str | Path) -
         f"{path}: {kind} '{key}' is defined more than once; the first is used; "
         "give each a unique name",
     )
+
+
+def parse_children(elem: ET.Element, tag: str, parse: Callable[[ET.Element], T | None]) -> list[T]:
+    """Parse each matching child, leaving out the rejected ones."""
+    results: list[T] = []
+    for child in elem.findall(tag):
+        result = parse(child)
+        if result:
+            results.append(result)
+    return results
 
 
 def iter_nested(items: Iterable, item_type: type[T], group_type: type) -> Iterator[T]:

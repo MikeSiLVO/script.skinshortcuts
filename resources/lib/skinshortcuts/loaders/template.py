@@ -33,7 +33,14 @@ from ..models.template import (
     VariableGroupReference,
     VariableReference,
 )
-from .base import get_attr, get_bool, keep_first, parse_xml, report_missing
+from .base import (
+    get_attr,
+    get_bool,
+    keep_first,
+    parse_children,
+    parse_xml,
+    report_missing,
+)
 
 R = TypeVar(
     "R", PropertyGroupReference, PresetReference, PresetGroupReference, VariableGroupReference
@@ -359,111 +366,51 @@ class TemplateLoader:
 
     def _parse_template(self, elem: ET.Element) -> Template | None:
         """Parse a template, dropping duplicates, raw markers; reports no output, raw variables."""
-        outputs: list[TemplateOutput] = []
-        for output_elem in elem.findall("output"):
-            output_include = get_attr(output_elem, "include")
-            if output_include:
-                outputs.append(
-                    TemplateOutput(
-                        include=output_include,
-                        id_prefix=get_attr(output_elem, "idPrefix"),
-                        suffix=get_attr(output_elem, "suffix"),
-                    )
-                )
-
+        outputs = parse_children(elem, "output", self._parse_output)
         include = get_attr(elem, "include")
-        id_prefix = get_attr(elem, "idPrefix")
-
         if not outputs and not include:
             report_missing("Template Error", self.path, elem, "include", key="include")
             return None
 
-        build_str = get_attr(elem, "build").lower()
-        if build_str == "true":
-            build = BuildMode.RAW
-        else:
-            build = BuildMode.MENU
-
-        template_only = get_attr(elem, "templateOnly").lower()
-        menu = get_attr(elem, "menu")
-
-        conditions = []
-        for cond_elem in elem.findall("condition"):
-            cond_text = (cond_elem.text or "").strip()
-            if cond_text:
-                conditions.append(cond_text)
-
+        build = BuildMode.RAW if get_attr(elem, "build").lower() == "true" else BuildMode.MENU
+        conditions = [
+            text for text in ((c.text or "").strip() for c in elem.findall("condition")) if text
+        ]
         name = include or outputs[0].include
         _drop_duplicate_definitions(elem, "Template Error", f'<template include="{name}">')
 
-        properties = []
-        vars_list = []
-        property_groups = []
-        preset_refs = []
-        preset_group_refs = []
-        variable_groups = []
-        variables = []
-
-        for child in elem:
-            if child.tag == "property":
-                prop = self._parse_property(child)
-                if prop:
-                    properties.append(prop)
-            elif child.tag == "var":
-                var = self._parse_var(child)
-                if var:
-                    vars_list.append(var)
-            elif child.tag == "propertyGroup":
-                ref = self._parse_ref(child, PropertyGroupReference)
-                if ref:
-                    property_groups.append(ref)
-            elif child.tag == "preset":
-                ref = self._parse_ref(child, PresetReference)
-                if ref:
-                    preset_refs.append(ref)
-            elif child.tag == "presetGroup":
-                ref = self._parse_ref(child, PresetGroupReference)
-                if ref:
-                    preset_group_refs.append(ref)
-            elif child.tag == "variableGroup":
-                ref = self._parse_ref(child, VariableGroupReference)
-                if ref:
-                    variable_groups.append(ref)
-
+        properties = parse_children(elem, "property", self._parse_property)
+        vars_list = parse_children(elem, "var", self._parse_var)
+        property_groups = parse_children(
+            elem, "propertyGroup", lambda child: self._parse_ref(child, PropertyGroupReference)
+        )
+        preset_refs = parse_children(
+            elem, "preset", lambda child: self._parse_ref(child, PresetReference)
+        )
+        preset_group_refs = parse_children(
+            elem, "presetGroup", lambda child: self._parse_ref(child, PresetGroupReference)
+        )
+        variable_groups = parse_children(
+            elem, "variableGroup", lambda child: self._parse_ref(child, VariableGroupReference)
+        )
         variables_elem = elem.find("variables")
-        if variables_elem is not None:
-            for var_elem in variables_elem.findall("variable"):
-                var_def = self._parse_variable_definition(var_elem)
-                if var_def:
-                    variables.append(var_def)
+        variables = (
+            parse_children(variables_elem, "variable", self._parse_variable_definition)
+            if variables_elem is not None
+            else []
+        )
 
         controls = elem.find("controls")
         controls = copy.deepcopy(controls) if controls is not None else None
-
         if build == BuildMode.RAW:
-            for tag, declared in (("variables", variables), ("variableGroup", variable_groups)):
-                if declared:
-                    notify(
-                        "Template Error",
-                        f"raw template '{name}' has <{tag}>",
-                        f"templates.xml: <template include=\"{name}\" build=\"true\"> declares "
-                        f"<{tag}>, which raw templates do not build; move it to a menu template",
-                    )
-            for marker in _drop_include_markers(controls):
-                notify(
-                    "Template Error",
-                    f"raw template '{name}' has <skinshortcuts include>",
-                    f"templates.xml: <template include=\"{name}\" build=\"true\"> uses "
-                    f"<skinshortcuts include=\"{marker}\"/>, which raw templates do not "
-                    "expand; the marker is left out; use a Kodi <include>",
-                )
+            self._warn_raw_template(name, controls, variables, variable_groups)
 
         return Template(
             include=include,
             build=build,
-            id_prefix=id_prefix,
-            template_only=template_only,
-            menu=menu,
+            id_prefix=get_attr(elem, "idPrefix"),
+            template_only=get_attr(elem, "templateOnly").lower(),
+            menu=get_attr(elem, "menu"),
             outputs=outputs,
             conditions=conditions,
             properties=properties,
@@ -475,6 +422,43 @@ class TemplateLoader:
             variables=variables,
             variable_groups=variable_groups,
         )
+
+    @staticmethod
+    def _parse_output(elem: ET.Element) -> TemplateOutput | None:
+        """Parse an output element; None for one with no include."""
+        include = get_attr(elem, "include")
+        if not include:
+            return None
+        return TemplateOutput(
+            include=include,
+            id_prefix=get_attr(elem, "idPrefix"),
+            suffix=get_attr(elem, "suffix"),
+        )
+
+    def _warn_raw_template(
+        self,
+        name: str,
+        controls: ET.Element | None,
+        variables: list[VariableDefinition],
+        variable_groups: list[VariableGroupReference],
+    ) -> None:
+        """Warn of what a raw template declares but does not build; drop its include markers."""
+        for tag, declared in (("variables", variables), ("variableGroup", variable_groups)):
+            if declared:
+                notify(
+                    "Template Error",
+                    f"raw template '{name}' has <{tag}>",
+                    f"templates.xml: <template include=\"{name}\" build=\"true\"> declares "
+                    f"<{tag}>, which raw templates do not build; move it to a menu template",
+                )
+        for marker in _drop_include_markers(controls):
+            notify(
+                "Template Error",
+                f"raw template '{name}' has <skinshortcuts include>",
+                f"templates.xml: <template include=\"{name}\" build=\"true\"> uses "
+                f"<skinshortcuts include=\"{marker}\"/>, which raw templates do not "
+                "expand; the marker is left out; use a Kodi <include>",
+            )
 
     def _parse_submenu(self, elem: ET.Element) -> SubmenuTemplate:
         """Parse a submenu, reporting unbuilt features, dropping duplicates and include markers."""
