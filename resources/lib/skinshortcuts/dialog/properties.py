@@ -51,6 +51,15 @@ def _label_property_name(prop_name: str) -> str:
 BUTTON_ONLY_TYPES = ("widget", "background", "toggle", "text", "number")
 
 
+def _condition_matches(condition: str, item_props: dict[str, str], suffix: str) -> bool:
+    """Whether an option or icon condition holds, suffixed when given; an empty one holds."""
+    if not condition:
+        return True
+    if suffix:
+        condition = suffix_condition(condition, suffix)
+    return evaluate_condition(condition, item_props)
+
+
 class PropertiesMixin:
     """Mixin providing property management - widget, background, toggle, options."""
 
@@ -596,19 +605,14 @@ class PropertiesMixin:
         self._refresh_selected_item()
 
     def _handle_options_property(self, prop, item: MenuItem, button, prop_name: str) -> bool:
-        """Handle a regular property with options list."""
+        """Handle an options-type property via a picker, notifying when no option is visible."""
         item_props = self._get_item_properties(item)
-        use_suffix = button.suffix and self.property_suffix
+        suffix = self.property_suffix if button.suffix else ""
 
-        visible_options = []
-        for opt in prop.options:
-            condition = opt.condition
-            if condition and use_suffix:
-                condition = suffix_condition(condition, self.property_suffix)
-            if condition and not evaluate_condition(condition, item_props):
-                continue
-            if check_visible(opt.visible):
-                visible_options.append(opt)
+        visible_options = [
+            opt for opt in prop.options
+            if _condition_matches(opt.condition, item_props, suffix) and check_visible(opt.visible)
+        ]
 
         if not visible_options:
             xbmcgui.Dialog().notification(LANGUAGE(32159), LANGUAGE(32160))
@@ -622,26 +626,23 @@ class PropertiesMixin:
 
         for opt in visible_options:
             listitem = xbmcgui.ListItem(resolve_label(opt.label), offscreen=True)
-            icon = "DefaultAddonNone.png"
-            if opt.icons:
-                for icon_variant in opt.icons:
-                    icon_cond = icon_variant.condition
-                    if icon_cond and use_suffix:
-                        icon_cond = suffix_condition(icon_cond, self.property_suffix)
-                    if not icon_cond or evaluate_condition(icon_cond, item_props):
-                        icon = icon_variant.path
-                        break
+            icon = next(
+                (
+                    variant.path for variant in opt.icons
+                    if _condition_matches(variant.condition, item_props, suffix)
+                ),
+                "DefaultAddonNone.png",
+            )
             listitem.setArt({"icon": icon})
             listitems.append(listitem)
 
         title = resolve_label(button.heading) if button.heading else prop_name
         current_value = item.properties.get(prop_name, "")
-        preselect = -1
         offset = 1 if button.show_none else 0
-        for i, opt in enumerate(visible_options):
-            if opt.value == current_value:
-                preselect = i + offset
-                break
+        preselect = next(
+            (i + offset for i, opt in enumerate(visible_options) if opt.value == current_value),
+            -1,
+        )
 
         selected = picker_select(
             "property", title, listitems, useDetails=button.show_icons, preselect=preselect
@@ -654,7 +655,6 @@ class PropertiesMixin:
             self._log(f"Clearing property {prop_name} on item {item.name}")
             self._set_item_property(item, prop_name, None, apply_suffix=False)
         else:
-            offset = 1 if button.show_none else 0
             value = visible_options[selected - offset].value
             self._log(f"Setting property {prop_name}={value} on item {item.name}")
             self._set_item_property(item, prop_name, value, apply_suffix=False)
