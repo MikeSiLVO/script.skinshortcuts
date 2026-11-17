@@ -536,33 +536,17 @@ class TemplateLoader:
 
         _drop_duplicate_definitions(elem, "Items Template Error", f'<template items="{name}">')
 
-        properties = []
-        vars_list = []
-        preset_refs = []
-        property_groups = []
-        variable_groups = []
-
-        for child in elem:
-            if child.tag == "property":
-                prop = self._parse_property(child)
-                if prop:
-                    properties.append(prop)
-            elif child.tag == "var":
-                var = self._parse_var(child)
-                if var:
-                    vars_list.append(var)
-            elif child.tag == "preset":
-                ref = self._parse_ref(child, PresetReference)
-                if ref:
-                    preset_refs.append(ref)
-            elif child.tag == "propertyGroup":
-                ref = self._parse_ref(child, PropertyGroupReference)
-                if ref:
-                    property_groups.append(ref)
-            elif child.tag == "variableGroup":
-                ref = self._parse_ref(child, VariableGroupReference)
-                if ref:
-                    variable_groups.append(ref)
+        properties = parse_children(elem, "property", self._parse_property)
+        vars_list = parse_children(elem, "var", self._parse_var)
+        preset_refs = parse_children(
+            elem, "preset", lambda child: self._parse_ref(child, PresetReference)
+        )
+        property_groups = parse_children(
+            elem, "propertyGroup", lambda child: self._parse_ref(child, PropertyGroupReference)
+        )
+        variable_groups = parse_children(
+            elem, "variableGroup", lambda child: self._parse_ref(child, VariableGroupReference)
+        )
 
         refs = (
             ("preset", preset_refs), ("propertyGroup", property_groups),
