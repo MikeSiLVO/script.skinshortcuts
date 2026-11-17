@@ -56,22 +56,7 @@ class PropertyLoader:
                 if fb:
                     keep_first(fallbacks, fb.property_name, fb, "fallback", self.path)
 
-        buttons = {}
-        buttons_elem = root.find("buttons")
-        if buttons_elem is not None:
-            default_suffix = get_bool(buttons_elem, "suffix")
-            for child in buttons_elem:
-                if child.tag == "button":
-                    btn = self._parse_button(child, default_suffix)
-                    if btn:
-                        keep_first(buttons, btn.button_id, btn, "button", self.path)
-                elif child.tag == "group":
-                    group_suffix = get_bool(child, "suffix", default_suffix)
-                    for btn_elem in child.findall("button"):
-                        btn = self._parse_button(btn_elem, group_suffix)
-                        if btn:
-                            keep_first(buttons, btn.button_id, btn, "button", self.path)
-
+        buttons = self._parse_buttons(root.find("buttons"))
         self._check_rename_buttons(properties, buttons)
 
         return PropertySchema(
@@ -80,6 +65,26 @@ class PropertyLoader:
             buttons=buttons,
             overrides=parse_name_overrides(root, "property", self.path),
         )
+
+    def _parse_buttons(self, buttons_elem: ET.Element | None) -> dict:
+        """Parse <buttons>, its groups passing their suffix down; the first of each id is kept."""
+        buttons: dict = {}
+        if buttons_elem is None:
+            return buttons
+        default_suffix = get_bool(buttons_elem, "suffix")
+        for child in buttons_elem:
+            if child.tag == "button":
+                pairs = [(child, default_suffix)]
+            elif child.tag == "group":
+                group_suffix = get_bool(child, "suffix", default_suffix)
+                pairs = [(btn_elem, group_suffix) for btn_elem in child.findall("button")]
+            else:
+                continue
+            for btn_elem, suffix in pairs:
+                btn = self._parse_button(btn_elem, suffix)
+                if btn:
+                    keep_first(buttons, btn.button_id, btn, "button", self.path)
+        return buttons
 
     def _check_rename_buttons(
         self, properties: dict[str, SchemaProperty], buttons: dict[int, ButtonMapping]
