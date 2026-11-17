@@ -6,7 +6,11 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 try:
     import xbmc
@@ -551,7 +555,7 @@ def main() -> None:
 
 
 def _dispatch(args: dict[str, str]) -> None:
-    """Dispatch the named action, building by default; skip a skin without v3 config."""
+    """Dispatch named action, default build; others stop and warn on a skin without v3 config."""
     if IN_KODI:
         for key in ("path", "output"):
             if args.get(key):
@@ -567,50 +571,49 @@ def _dispatch(args: dict[str, str]) -> None:
         if not supported:
             return
 
-    if action == "buildxml":
-        shortcuts_path = args.get("path")
-        output_path = args.get("output")
-        force = args.get("force", "").lower() == "true"
-        build_includes(shortcuts_path, output_path, force)
-    elif action == "manage":
-        manage_menus(args.get("menu", "mainmenu"), args.get("path"))
-    elif action == "resetall":
-        reset_all(args.get("path"))
-    elif action == "resetmenus":
-        reset_menus(args.get("path"))
-    elif action == "resetviews":
-        reset_views(args.get("path"))
-    elif action == "viewselect":
-        view_select(
-            content=args.get("content", ""),
-            plugin=args.get("plugin", ""),
-            shortcuts_path=args.get("path"),
-        )
-    elif action == "reset":
-        reset_single_menu(
-            args.get("menu", ""),
-            include_submenus=args.get("submenus", "").lower() == "true",
-            shortcuts_path=args.get("path"),
-        )
-    elif action == "resetsubmenus":
-        reset_submenus(args.get("path"))
-    elif action == "clear":
-        clear_custom_widget(
-            menu=args.get("menu", ""),
-            item=args.get("item", ""),
-            suffix=args.get("suffix", ""),
-            property_name=args.get("property", ""),
-            shortcuts_path=args.get("path"),
-        )
-    elif action == "skinstring":
-        from .skinstring import pick_widget_skinstring
-
-        shortcuts_path = args.get("path") or get_shortcuts_path()
-        pick_widget_skinstring(shortcuts_path, args)
-    elif action == "playchannel":
-        play_channel(args.get("channel", ""))
-    else:
+    handler = _ACTIONS.get(action)
+    if handler is None:
         log.warning(f"Unknown action: {action}")
+        return
+    handler(args)
+
+
+def _pick_skinstring(args: dict[str, str]) -> None:
+    """Pick a widget into skin strings, with the skin's shortcuts path when none is given."""
+    from .skinstring import pick_widget_skinstring
+
+    pick_widget_skinstring(args.get("path") or get_shortcuts_path(), args)
+
+
+_ACTIONS: dict[str, Callable[[dict[str, str]], object]] = {
+    "buildxml": lambda args: build_includes(
+        args.get("path"), args.get("output"), args.get("force", "").lower() == "true"
+    ),
+    "manage": lambda args: manage_menus(args.get("menu", "mainmenu"), args.get("path")),
+    "resetall": lambda args: reset_all(args.get("path")),
+    "resetmenus": lambda args: reset_menus(args.get("path")),
+    "resetviews": lambda args: reset_views(args.get("path")),
+    "viewselect": lambda args: view_select(
+        content=args.get("content", ""),
+        plugin=args.get("plugin", ""),
+        shortcuts_path=args.get("path"),
+    ),
+    "reset": lambda args: reset_single_menu(
+        args.get("menu", ""),
+        include_submenus=args.get("submenus", "").lower() == "true",
+        shortcuts_path=args.get("path"),
+    ),
+    "resetsubmenus": lambda args: reset_submenus(args.get("path")),
+    "clear": lambda args: clear_custom_widget(
+        menu=args.get("menu", ""),
+        item=args.get("item", ""),
+        suffix=args.get("suffix", ""),
+        property_name=args.get("property", ""),
+        shortcuts_path=args.get("path"),
+    ),
+    "skinstring": _pick_skinstring,
+    "playchannel": lambda args: play_channel(args.get("channel", "")),
+}
 
 
 if __name__ == "__main__":
