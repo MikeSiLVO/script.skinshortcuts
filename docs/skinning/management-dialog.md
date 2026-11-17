@@ -304,8 +304,10 @@ the rest of `DialogSelect`.
 | `playlist` | Playlist source |
 | `property` | Property value |
 | `restore` | Restore a deleted item |
+| `viewmenu` | View browser top level |
 | `content` | Content type, in the view picker |
 | `view` | View for a content type |
+| `addon` | Add-on for a view override |
 
 The value is whichever select dialog is on screen, not the flow that opened it. Picking a browsable
 add-on in the widget picker closes that select and opens a fresh one, so the marker moves from

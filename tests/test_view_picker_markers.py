@@ -1,4 +1,4 @@
-"""The view picker marks its content type lists `content` and its view list `view`."""
+"""The view browser marks each of its lists with its picker kind."""
 
 from __future__ import annotations
 
@@ -56,11 +56,19 @@ def test_library_content_list_then_view_list(selects: tuple[list[str], list[int]
     assert xbmcgui.Window(10000).getProperty("skinshortcuts-picker") == ""
 
 
-def test_plugin_override_marks_only_its_content_and_view_lists(
+def test_plugin_override_marks_addon_then_content_and_view_lists(
     selects: tuple[list[str], list[int]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seen, answers = selects
     monkeypatch.setattr(views, "_get_video_plugins", lambda: [("plugin.a", "A")])
     answers += [0, 0, -1]
     views._add_plugin_override(CONFIG, UserData())
-    assert seen == ["", "content", "view"]
+    assert seen == ["addon", "content", "view"]
+
+
+def test_top_menu_marks_viewmenu(selects: tuple[list[str], list[int]]) -> None:
+    seen, answers = selects
+    answers += [-1]
+    views._browse_main_menu(CONFIG, UserData())
+    assert seen == ["viewmenu"]
+    assert xbmcgui.Window(10000).getProperty("skinshortcuts-picker") == ""

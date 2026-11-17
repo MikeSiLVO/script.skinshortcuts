@@ -100,9 +100,7 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
         reset_plugins.setArt({"icon": "DefaultIconWarning.png"})
         items.append(reset_plugins)
 
-        selected = xbmcgui.Dialog().select(
-            LANGUAGE(32185), items, useDetails=True  # type: ignore[arg-type]
-        )
+        selected = picker_select("viewmenu", LANGUAGE(32185), items, useDetails=True)
 
         if selected == -1:
             break
@@ -229,7 +227,7 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
         item.setProperty("addon_id", plugin_id)
         items.append(item)
 
-    selected = xbmcgui.Dialog().select(LANGUAGE(32169), items, useDetails=True)
+    selected = picker_select("addon", LANGUAGE(32169), items, useDetails=True)
     if selected == -1:
         return False
 
