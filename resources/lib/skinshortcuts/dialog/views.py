@@ -74,7 +74,7 @@ def _set_dialog_property(active: bool) -> None:
 
 
 def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
-    """Browse the main menu: library, plugins, and each plugin with overrides."""
+    """Browse the main menu: library and plugin submenus, plus view resets."""
     changed = False
 
     while True:
@@ -88,7 +88,7 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
         plugin_overrides = _get_all_plugin_overrides(userdata)
         if plugin_overrides:
             for plugin_id in sorted(plugin_overrides):
-                item = xbmcgui.ListItem(f"{LANGUAGE(32189) % plugin_id} >", offscreen=True)
+                item = xbmcgui.ListItem(LANGUAGE(32189) % plugin_id, offscreen=True)
                 item.setArt({"icon": "DefaultAddonVideo.png"})
                 items.append(item)
 
