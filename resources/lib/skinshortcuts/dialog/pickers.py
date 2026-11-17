@@ -1,4 +1,4 @@
-"""Picker dialogs mixin - shortcut, widget, background pickers."""
+"""Picker dialogs mixin: shortcut, widget, background pickers."""
 
 from __future__ import annotations
 

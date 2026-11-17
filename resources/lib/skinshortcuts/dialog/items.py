@@ -1,4 +1,4 @@
-"""Item operations mixin - add, delete, move, label, icon, action."""
+"""Item operations mixin: add, delete, move, edit, restore, reset, context menu."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def _browse_for_file(browse_type: int, title: str, start: str = "") -> str:
 
 
 class ItemsMixin:
-    """Mixin providing item operations - add, delete, move, label, icon, action."""
+    """Mixin providing item operations: add, delete, move, edit, restore, reset, context menu."""
 
     menu_id: str
     manager: MenuManager | None
@@ -99,7 +99,7 @@ class ItemsMixin:
         def _rebuild_list(self, focus_index: int | None = None) -> None: ...
         def _refresh_selected_item(self) -> None: ...
         def close(self) -> None:
-            """Close the dialog, saving changes and clearing the Home properties onInit set."""
+            """Close the dialog; unless a child, clear the Home mirror and save."""
 
         def _update_deleted_property(self) -> None: ...
         def _load_items(self) -> None: ...

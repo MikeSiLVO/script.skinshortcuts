@@ -1,4 +1,4 @@
-"""Property management mixin - widget, background, toggle, options properties."""
+"""Property management mixin: widget, background, toggle, text, number, options properties."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def _condition_matches(condition: str, item_props: dict[str, str], suffix: str) 
 
 
 class PropertiesMixin:
-    """Mixin providing property management - widget, background, toggle, options."""
+    """Mixin providing property management: widget, background, toggle, text, number, options."""
 
     menu_id: str
     shortcuts_path: str

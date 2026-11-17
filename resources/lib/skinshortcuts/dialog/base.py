@@ -528,7 +528,7 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
             pass
 
     def onClick(self, control_id: int):  # noqa: N802
-        """Handle control clicks - routes to appropriate handler."""
+        """Handle control clicks, routing each to its handler."""
         if not self.manager:
             return
 
@@ -595,57 +595,57 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
         xbmcgui.WindowXMLDialog.close(self)
 
     def _add_item(self) -> None:
-        """Add a new item - implemented by ItemsMixin."""
+        """Add a new item, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _delete_item(self) -> None:
-        """Delete selected item - implemented by ItemsMixin."""
+        """Delete selected item, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _move_item(self, direction: int) -> None:
-        """Move item up/down - implemented by ItemsMixin."""
+        """Move item up/down, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _set_label(self) -> None:
-        """Set item label - implemented by ItemsMixin."""
+        """Set item label, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _set_icon(self) -> None:
-        """Set item icon - implemented by ItemsMixin."""
+        """Set item icon, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _set_action(self) -> None:
-        """Set item action - implemented by ItemsMixin."""
+        """Set item action, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _toggle_disabled(self) -> None:
-        """Toggle disabled state - implemented by ItemsMixin."""
+        """Toggle disabled state, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _restore_deleted_item(self) -> None:
-        """Restore deleted item - implemented by ItemsMixin."""
+        """Restore deleted item, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _reset_current_item(self) -> None:
-        """Reset item to defaults - implemented by ItemsMixin."""
+        """Reset item to defaults, implemented by ItemsMixin."""
         raise NotImplementedError
 
     def _choose_shortcut(self) -> None:
-        """Choose shortcut from groupings - implemented by PickersMixin."""
+        """Choose shortcut from groupings, implemented by PickersMixin."""
         raise NotImplementedError
 
     def _handle_property_button(self, button_id: int) -> bool:
-        """Handle property button - implemented by PropertiesMixin."""
+        """Handle property button, implemented by PropertiesMixin."""
         raise NotImplementedError
 
     def _edit_submenu(self) -> None:
-        """Edit submenu - implemented by SubdialogsMixin."""
+        """Edit submenu, implemented by SubdialogsMixin."""
         raise NotImplementedError
 
     def _spawn_subdialog(self, subdialog: SubDialog) -> None:
-        """Spawn subdialog - implemented by SubdialogsMixin."""
+        """Spawn subdialog, implemented by SubdialogsMixin."""
         raise NotImplementedError
 
     def _show_context_menu(self) -> None:
-        """Show context menu - implemented by ItemsMixin."""
+        """Show context menu, implemented by ItemsMixin."""
         raise NotImplementedError

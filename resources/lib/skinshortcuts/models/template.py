@@ -85,7 +85,7 @@ class PresetReference:
 
 @dataclass
 class PresetGroupChild:
-    """Child element in a presetGroup - either a preset reference or inline values."""
+    """Child element in a presetGroup: a preset reference or inline values."""
 
     preset_name: str = ""  # mutually exclusive with values
     values: dict[str, str] = field(default_factory=dict)

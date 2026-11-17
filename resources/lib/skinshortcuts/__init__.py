@@ -1,1 +1,1 @@
-"""Skin Shortcuts - Menu management for Kodi skins."""
+"""Skin Shortcuts: menu management for Kodi skins."""
