@@ -574,41 +574,35 @@ def _parse_shortcut_groupings(
 ) -> list[Shortcut | ShortcutGroup | Content | Input]:
     """Parse the groupings a menu gets: its own <groupings menu>, else the default one."""
     overrides = icon_overrides or IconOverrides()
-    default_elem = None
-    menu_elem = None
-
-    for elem in root.findall("groupings"):
-        menu_attr = get_attr(elem, "menu") or ""
-        if menu_attr and menu_id and menu_attr == menu_id:
-            menu_elem = elem
-            break
-        if not menu_attr and default_elem is None:
-            default_elem = elem
-
-    groupings_elem = menu_elem if menu_elem is not None else default_elem
+    groupings_elem = _groupings_for_menu(root, menu_id)
     if groupings_elem is None:
         return []
 
+    parsers = {
+        "group": lambda child: _parse_shortcut_group(child, path, overrides),
+        "shortcut": lambda child: _parse_shortcut(child, path, overrides),
+        "content": lambda child: parse_content(child, path, "Shortcut Error"),
+        "input": lambda child: _parse_input(child, path, overrides),
+    }
     items: list[Shortcut | ShortcutGroup | Content | Input] = []
     for child in groupings_elem:
-        if child.tag == "group":
-            group = _parse_shortcut_group(child, path, overrides)
-            if group:
-                items.append(group)
-        elif child.tag == "shortcut":
-            shortcut = _parse_shortcut(child, path, overrides)
-            if shortcut:
-                items.append(shortcut)
-        elif child.tag == "content":
-            content = parse_content(child, path, "Shortcut Error")
-            if content:
-                items.append(content)
-        elif child.tag == "input":
-            input_item = _parse_input(child, path, overrides)
-            if input_item:
-                items.append(input_item)
-
+        parse = parsers.get(child.tag)
+        parsed = parse(child) if parse else None
+        if parsed:
+            items.append(parsed)
     return items
+
+
+def _groupings_for_menu(root, menu_id: str):
+    """The <groupings menu> for the menu, else the first <groupings> with no menu."""
+    default_elem = None
+    for elem in root.findall("groupings"):
+        menu_attr = get_attr(elem, "menu") or ""
+        if menu_attr and menu_id and menu_attr == menu_id:
+            return elem
+        if not menu_attr and default_elem is None:
+            default_elem = elem
+    return default_elem
 
 
 def _parse_shortcut_group(
