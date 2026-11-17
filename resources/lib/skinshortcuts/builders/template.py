@@ -471,12 +471,7 @@ class TemplateBuilder:
                 and child.text.strip() == "visibility"
             ):
                 continue
-            if child.text:
-                child.text = self._substitute_text(child.text, context, item)
-            if child.tail:
-                child.tail = self._substitute_text(child.tail, context, item)
-            for attr, value in list(child.attrib.items()):
-                child.set(attr, self._substitute_text(value, context, item))
+            self._substitute_element(child, context, item)
             self._handle_include_substitution(child)
             self._substitute_raw_controls(child, context, item)
 
@@ -832,19 +827,7 @@ class TemplateBuilder:
         parent_item: MenuItem | None = None,
     ) -> None:
         """Substitute $EXP/$PROPERTY/$MATH/$IF in variable content, $PARENT[] in items scope."""
-        if elem.text:
-            elem.text = self._substitute_text(
-                elem.text, context, item, parent_context, parent_item
-            )
-        if elem.tail:
-            elem.tail = self._substitute_text(
-                elem.tail, context, item, parent_context, parent_item
-            )
-        for attr, value in list(elem.attrib.items()):
-            elem.set(
-                attr,
-                self._substitute_text(value, context, item, parent_context, parent_item),
-            )
+        self._substitute_element(elem, context, item, parent_context, parent_item)
         for child in elem:
             self._substitute_variable_content(
                 child, context, item, parent_context, parent_item
@@ -1261,13 +1244,7 @@ class TemplateBuilder:
                 elem.attrib.pop("insert", None)
                 return
 
-        if elem.text:
-            elem.text = self._substitute_text(elem.text, context, item)
-        if elem.tail:
-            elem.tail = self._substitute_text(elem.tail, context, item)
-        for attr, value in list(elem.attrib.items()):
-            elem.set(attr, self._substitute_text(value, context, item))
-
+        self._substitute_element(elem, context, item)
         self._handle_include_substitution(elem)
 
         children_to_remove = []
@@ -1515,31 +1492,29 @@ class TemplateBuilder:
         parent_item: MenuItem | None,
     ) -> None:
         """Process an items element, $PROPERTY[] reading the submenu item, $PARENT[] the parent."""
-        if elem.text:
-            elem.text = self._substitute_text(
-                elem.text, sub_context, sub_item,
-                parent_context=parent_context, parent_item=parent_item
-            )
-        if elem.tail:
-            elem.tail = self._substitute_text(
-                elem.tail, sub_context, sub_item,
-                parent_context=parent_context, parent_item=parent_item
-            )
-        for attr, value in list(elem.attrib.items()):
-            elem.set(
-                attr,
-                self._substitute_text(
-                    value, sub_context, sub_item,
-                    parent_context=parent_context, parent_item=parent_item
-                ),
-            )
-
+        self._substitute_element(elem, sub_context, sub_item, parent_context, parent_item)
         self._handle_include_substitution(elem)
 
         for child in elem:
             self._process_items_element(
                 child, sub_context, parent_context, sub_item, parent_item
             )
+
+    def _substitute_element(
+        self,
+        elem: ET.Element,
+        context: dict[str, str],
+        item: MenuItem,
+        parent_context: dict[str, str] | None = None,
+        parent_item: MenuItem | None = None,
+    ) -> None:
+        """Substitute an element's text, tail and attribute values, not its children."""
+        if elem.text:
+            elem.text = self._substitute_text(elem.text, context, item, parent_context, parent_item)
+        if elem.tail:
+            elem.tail = self._substitute_text(elem.tail, context, item, parent_context, parent_item)
+        for attr, value in list(elem.attrib.items()):
+            elem.set(attr, self._substitute_text(value, context, item, parent_context, parent_item))
 
     def _substitute_text(
         self,
