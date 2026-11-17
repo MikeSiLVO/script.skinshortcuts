@@ -21,6 +21,7 @@ from ..loaders.base import get_bool
 from ..log import get_logger, notify
 from ..models.menu import submenu_key
 from ..models.template import BuildMode
+from .includes import onclick_actions
 
 log = get_logger("TemplateBuilder")
 
@@ -1433,12 +1434,7 @@ class TemplateBuilder:
                 children_to_replace.append((i, child))
 
         for i, child in reversed(children_to_replace):
-            before_actions = [a for a in menu.defaults.actions if a.when == "before"]
-            after_actions = [a for a in menu.defaults.actions if a.when == "after"]
-            conditional = [a for a in item.actions if a.condition]
-            unconditional = [a for a in item.actions if not a.condition]
-
-            all_actions = before_actions + conditional + unconditional + after_actions
+            all_actions = onclick_actions(item, menu)
 
             tail = child.tail
             elem.remove(child)
