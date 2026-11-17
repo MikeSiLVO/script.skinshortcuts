@@ -51,13 +51,7 @@ def resolve_label(label: str) -> str:
         return label
 
     if "$LOCALIZE[" in label:
-        def _resolve(match: re.Match[str]) -> str:
-            result = xbmc.getLocalizedString(int(match.group(1)))
-            if not result:
-                result = xbmc.getInfoLabel(match.group(0))
-            return result or match.group(0)
-
-        return LOCALIZE_PATTERN.sub(_resolve, label)
+        return LOCALIZE_PATTERN.sub(lambda m: _kodi_string(m.group(1)) or m.group(0), label)
 
     number = NUMBER_PATTERN.fullmatch(label)
     if number:
@@ -71,14 +65,12 @@ def resolve_label(label: str) -> str:
 
     if label.isdecimal():
         num = int(label)
-        if 32000 <= num < 33000:
-            result = xbmcaddon.Addon().getLocalizedString(num)
-        else:
-            result = xbmc.getLocalizedString(num)
-            if not result:
-                result = xbmc.getInfoLabel(f"$LOCALIZE[{label}]")
-        if result:
-            return result
-        return label
+        result = LANGUAGE(num) if 32000 <= num < 33000 else _kodi_string(label)
+        return result or label
 
     return label
+
+
+def _kodi_string(string_id: str) -> str:
+    """Look up a Kodi string by ID, falling back to $LOCALIZE."""
+    return xbmc.getLocalizedString(int(string_id)) or xbmc.getInfoLabel(f"$LOCALIZE[{string_id}]")
