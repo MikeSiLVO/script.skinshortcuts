@@ -505,33 +505,7 @@ def main() -> None:
 
     log.debug("Skin Shortcuts started")
 
-    args: dict[str, str] = {}
-    prop_names: list[str] = []
-    prop_values: list[str] = []
-
-    def _store(key: str, value: str) -> None:
-        # prop/value are repeatable and pair by order across the arg list
-        if key == "prop":
-            prop_names.append(value)
-        elif key == "value":
-            prop_values.append(value)
-        else:
-            args[key] = value
-
-    argv = sys.argv[1:]
-    if argv and ("&" in argv[0] or len(argv) == 1):
-        for key, value in parse_qsl(argv[0].lstrip("?"), keep_blank_values=True):
-            _store(key, value)
-        argv = argv[1:]
-    for arg in argv:
-        if "=" in arg:
-            key, value = arg.split("=", 1)
-            _store(key, value)
-
-    window_props = {
-        name: prop_values[i] if i < len(prop_values) else "true"
-        for i, name in enumerate(prop_names)
-    }
+    args, window_props = _parse_args(sys.argv[1:])
     home = xbmcgui.Window(10000) if IN_KODI and window_props else None
     if home is not None:
         for name, value in window_props.items():
@@ -545,6 +519,37 @@ def main() -> None:
         if home is not None:
             for name in window_props:
                 home.clearProperty(name)
+
+
+def _parse_args(argv: list[str]) -> tuple[dict[str, str], dict[str, str]]:
+    """Parse RunScript arguments into the action's args and the window properties to set."""
+    args: dict[str, str] = {}
+    prop_names: list[str] = []
+    prop_values: list[str] = []
+
+    def _store(key: str, value: str) -> None:
+        # prop/value are repeatable and pair by order across the arg list
+        if key == "prop":
+            prop_names.append(value)
+        elif key == "value":
+            prop_values.append(value)
+        else:
+            args[key] = value
+
+    if argv and ("&" in argv[0] or len(argv) == 1):
+        for key, value in parse_qsl(argv[0].lstrip("?"), keep_blank_values=True):
+            _store(key, value)
+        argv = argv[1:]
+    for arg in argv:
+        if "=" in arg:
+            key, value = arg.split("=", 1)
+            _store(key, value)
+
+    window_props = {
+        name: prop_values[i] if i < len(prop_values) else "true"
+        for i, name in enumerate(prop_names)
+    }
+    return args, window_props
 
 
 def _dispatch(args: dict[str, str]) -> None:
