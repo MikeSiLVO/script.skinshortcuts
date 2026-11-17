@@ -26,6 +26,8 @@ from .includes import onclick_actions
 log = get_logger("TemplateBuilder")
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from ..models.menu import Menu, MenuItem
     from ..models.property import PropertySchema
     from ..models.template import (
@@ -506,40 +508,42 @@ class TemplateBuilder:
                 if not self.schema.get_items_template(name):
                     self._warn_missing_insert(name)
 
+        for idx, item, menu in self._template_items(template, output):
+            context = self._build_context(template, output, item, idx, menu)
+
+            if template.controls is not None:
+                controls = self._process_controls(
+                    template.controls, context, item, menu, variable_map
+                )
+                if controls is not None:
+                    include.extend(list(controls))
+
+            for var_def in template.variables:
+                var_elem = self._build_variable(var_def, context, item)
+                if var_elem is not None:
+                    self._add_variable(var_elem, variable_map)
+
+            for group_ref in template.variable_groups:
+                effective_suffix = self._combine_suffixes(output.suffix, group_ref.suffix)
+                self._build_variable_group(
+                    group_ref, context, item, variable_map, effective_suffix
+                )
+
+    def _template_items(
+        self, template: Template, output: TemplateOutput
+    ) -> Iterator[tuple[int, MenuItem, Menu]]:
+        """Enabled items of the template's menus that pass its conditions and required inserts."""
         for menu in self.menus:
             if template.menu and menu.name != template.menu:
                 continue
-
             for idx, item in enumerate(menu.items, start=1):
                 if item.disabled:
                     continue
-
                 if not self._check_conditions(template.conditions, item, output.suffix):
                     continue
-
                 if not self._has_required_submenus(template, item):
                     continue
-
-                context = self._build_context(template, output, item, idx, menu)
-
-                if template.controls is not None:
-                    controls = self._process_controls(
-                        template.controls, context, item, menu, variable_map
-                    )
-                    if controls is not None:
-                        for child in controls:
-                            include.append(child)
-
-                for var_def in template.variables:
-                    var_elem = self._build_variable(var_def, context, item)
-                    if var_elem is not None:
-                        self._add_variable(var_elem, variable_map)
-
-                for group_ref in template.variable_groups:
-                    effective_suffix = self._combine_suffixes(output.suffix, group_ref.suffix)
-                    self._build_variable_group(
-                        group_ref, context, item, variable_map, effective_suffix
-                    )
+                yield idx, item, menu
 
     def _combine_suffixes(self, base_suffix: str, ref_suffix: str) -> str:
         """Combine the suffixes: the reference's when it has one, else the output's."""
