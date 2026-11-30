@@ -143,10 +143,11 @@ def _browse_source_menu(
 ) -> bool:
     """Browse library or plugin content types and the view set for each."""
     changed = False
+    rules = _get_pickable_content(config)
 
     while True:
         items = []
-        for content in config.content_rules:
+        for content in rules:
             current_view = userdata.get_view(source, content.name)
 
             default_id = content.get_default(is_plugin=source != "library")
@@ -169,7 +170,7 @@ def _browse_source_menu(
         if selected == -1:
             break
 
-        content = config.content_rules[selected]
+        content = rules[selected]
         if _pick_view_for_content(config, userdata, content, source):
             changed = True
 
@@ -179,11 +180,12 @@ def _browse_source_menu(
 def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
     """Browse plugin content types and the view set for each, plus a row to add an override."""
     changed = False
+    rules = _get_pickable_content(config)
 
     while True:
         items = []
 
-        for content in config.content_rules:
+        for content in rules:
             current_view = userdata.get_view("plugins", content.name)
             default_id = content.get_default(is_plugin=True)
 
@@ -211,8 +213,8 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
         if selected == -1:
             break
 
-        if selected < len(config.content_rules):
-            content = config.content_rules[selected]
+        if selected < len(rules):
+            content = rules[selected]
             if _pick_view_for_content(config, userdata, content, "plugins"):
                 changed = True
         else:
@@ -241,9 +243,10 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
         return False
 
     plugin_id = plugins[selected][0]
+    rules = _get_pickable_content(config)
 
     content_items = []
-    for content in config.content_rules:
+    for content in rules:
         item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
         item.setArt({"icon": content.icon or "DefaultFolder.png"})
         item.setProperty("name", content.name)
@@ -253,7 +256,7 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
     if content_selected == -1:
         return False
 
-    content = config.content_rules[content_selected]
+    content = rules[content_selected]
     return _pick_view_for_content(config, userdata, content, plugin_id)
 
 
@@ -338,6 +341,11 @@ def _get_video_plugins() -> list[tuple[str, str]]:
     found = (response.get("result") or {}).get("addons") or []
     plugins = [(plugin["addonid"], plugin.get("name") or plugin["addonid"]) for plugin in found]
     return sorted(plugins, key=lambda x: x[1].lower())
+
+
+def _get_pickable_content(config: ViewConfig) -> list[ViewContent]:
+    """Get the content types with at least two views to pick from."""
+    return [c for c in config.content_rules if len(config.get_views_for_content(c.name)) > 1]
 
 
 def _get_all_plugin_overrides(userdata: UserData) -> list[str]:

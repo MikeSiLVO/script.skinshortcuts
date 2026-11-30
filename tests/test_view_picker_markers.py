@@ -43,8 +43,8 @@ def selects(monkeypatch: pytest.MonkeyPatch) -> tuple[list[str], list[int]]:
 
 
 CONFIG = ViewConfig(
-    views=[View("50", "List")],
-    content_rules=[ViewContent("movies", "Movies", "", ["50"], "50")],
+    views=[View("50", "List"), View("51", "Wall")],
+    content_rules=[ViewContent("movies", "Movies", "", ["50", "51"], "50")],
 )
 
 

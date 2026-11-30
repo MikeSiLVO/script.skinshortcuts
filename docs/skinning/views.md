@@ -205,6 +205,8 @@ Open hierarchical view settings dialog:
 <onclick>RunScript(script.skinshortcuts,type=viewselect)</onclick>
 ```
 
+Content types with fewer than two views are left out of its content lists. The direct picker still opens them.
+
 ### Direct Picker
 
 Open picker for specific content:
