@@ -45,7 +45,7 @@ def test_top_menu_names_each_row_and_flags_resets(
     userdata = UserData()
     userdata.views["plugin.a"] = {"movies": "51"}
     answers += [-1]
-    views._browse_main_menu(CONFIG, userdata)
+    views._browse_view_menu(CONFIG, userdata)
     assert _props(shown[0], "name") == ["library", "plugins", "plugin.a", "library", "plugins"]
     assert _props(shown[0], "reset") == ["", "", "true", "true", "true"]
 

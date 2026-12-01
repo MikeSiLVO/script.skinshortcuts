@@ -69,6 +69,6 @@ def test_plugin_override_marks_addon_then_content_and_view_lists(
 def test_top_menu_marks_viewmenu(selects: tuple[list[str], list[int]]) -> None:
     seen, answers = selects
     answers += [-1]
-    views._browse_main_menu(CONFIG, UserData())
+    views._browse_view_menu(CONFIG, UserData())
     assert seen == ["viewmenu"]
     assert xbmcgui.Window(10000).getProperty("skinshortcuts-picker") == ""

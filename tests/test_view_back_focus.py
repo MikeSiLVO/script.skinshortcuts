@@ -43,7 +43,7 @@ def test_top_menu_reopens_on_the_submenu_row(
     seen, answers = selects
     monkeypatch.setattr(views, "_browse_plugins_menu", lambda *_a: False)
     answers += [1, -1]
-    views._browse_main_menu(CONFIG, UserData())
+    views._browse_view_menu(CONFIG, UserData())
     assert seen == [("viewmenu", -1), ("viewmenu", 1)]
 
 
@@ -55,7 +55,7 @@ def test_top_menu_stays_in_range_after_a_reset_drops_a_row(
     userdata = UserData()
     userdata.views["plugin.a"] = {"movies": "51"}
     answers += [4, -1]
-    views._browse_main_menu(CONFIG, userdata)
+    views._browse_view_menu(CONFIG, userdata)
     assert seen == [("viewmenu", -1), ("viewmenu", 3)]
 
 

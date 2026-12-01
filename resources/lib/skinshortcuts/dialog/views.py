@@ -33,7 +33,7 @@ def show_view_browser(
 
     _set_dialog_property(True)
     try:
-        changed = _browse_main_menu(config, userdata)
+        changed = _browse_view_menu(config, userdata)
         return changed
     finally:
         _set_dialog_property(False)
@@ -73,8 +73,8 @@ def _set_dialog_property(active: bool) -> None:
         home.clearProperty("SkinShortcuts.ViewDialog")
 
 
-def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
-    """Browse the main menu: library and plugin submenus, plus view resets."""
+def _browse_view_menu(config: ViewConfig, userdata: UserData) -> bool:
+    """Browse the view menu: library and plugin submenus, plus view resets."""
     changed = False
     last = -1
 
