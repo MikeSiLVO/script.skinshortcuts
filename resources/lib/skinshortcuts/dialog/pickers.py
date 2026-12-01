@@ -18,7 +18,7 @@ except ImportError:
     IN_KODI = False
 
 
-from ..conditions import check_visible, evaluate_condition
+from ..conditions import check_visible, is_shown
 from ..constants import (
     ADDONS_SOURCE_MAP,
     MENUS_FILE,
@@ -123,10 +123,7 @@ def _group_count(
     """Rows a group will show; empty when a content element cannot be counted."""
     total = 0
     for child in getattr(item, "items", []):
-        if not check_visible(getattr(child, "visible", "")):
-            continue
-        condition = getattr(child, "condition", "")
-        if condition and not evaluate_condition(condition, item_props):
+        if not is_shown(child, item_props):
             continue
         if isinstance(child, Content):
             if content_resolver is None:
@@ -135,7 +132,6 @@ def _group_count(
             resolved = content_resolver(child)
             _log_slow_resolve(child, len(resolved), start)
             if child.folder:
-                # folder row is dropped when it resolves to nothing
                 if resolved or _browse_placeholder_for_content(child):
                     total += 1
                 continue
@@ -798,31 +794,25 @@ class PickersMixin:
         visible_items = []
 
         for item in items:
+            if not isinstance(item, (Content, Input, kind.leaf, kind.group)):
+                continue
+            if not is_shown(item, item_props):
+                continue
             if isinstance(item, Content):
-                if item.condition and not evaluate_condition(item.condition, item_props):
-                    continue
-                if item.visible and not check_visible(item.visible):
-                    continue
                 if kind.resolver:
                     visible_items.extend(
                         self._expand_content(item, kind.resolver, kind, parent_label, parent_icon)
                     )
-            elif isinstance(item, (Input, kind.leaf, kind.group)):
-                if not check_visible(getattr(item, "visible", "")):
-                    continue
-                condition = getattr(item, "condition", "")
-                if condition and not evaluate_condition(condition, item_props):
-                    continue
-                if isinstance(item, kind.group) and getattr(item, "flat", False):
-                    expanded = self._filter_picker_items(
-                        item.items,
-                        item_props,
-                        kind,
-                        parent_label=getattr(item, "label", "") or parent_label,
-                        parent_icon=getattr(item, "icon", "") or parent_icon,
-                    )
-                    visible_items.extend(expanded)
-                    continue
+            elif isinstance(item, kind.group) and getattr(item, "flat", False):
+                expanded = self._filter_picker_items(
+                    item.items,
+                    item_props,
+                    kind,
+                    parent_label=getattr(item, "label", "") or parent_label,
+                    parent_icon=getattr(item, "icon", "") or parent_icon,
+                )
+                visible_items.extend(expanded)
+            else:
                 visible_items.append(item)
 
         return visible_items

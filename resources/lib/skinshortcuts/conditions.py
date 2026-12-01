@@ -303,6 +303,13 @@ def check_visible(condition: str) -> bool:
     return xbmc.getCondVisibility(condition)
 
 
+def is_shown(entry: object, properties: dict[str, str]) -> bool:
+    """Whether an entry's property condition and Kodi visibility condition both hold."""
+    if not evaluate_condition(getattr(entry, "condition", ""), properties):
+        return False
+    return check_visible(getattr(entry, "visible", ""))
+
+
 def suffix_property(name: str, suffix: str) -> str:
     """Suffix a property name, leaving built-ins and names that already carry a slot."""
     if not suffix or not name or _SLOT_PATTERN.search(name):

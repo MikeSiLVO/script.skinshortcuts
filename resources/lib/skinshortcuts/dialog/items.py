@@ -13,7 +13,7 @@ try:
 except ImportError:
     IN_KODI = False
 
-from ..conditions import evaluate_condition, suffix_condition
+from ..conditions import evaluate_condition, is_shown, suffix_condition
 from ..constants import WIDGETS_FILE
 from ..localize import LANGUAGE, number_label, resolve_label
 from ..models.background import BrowseSource
@@ -419,17 +419,10 @@ class ItemsMixin:
         item_properties: dict[str, str] | None = None,
         default_path: str = "",
     ) -> str | None:
-        """Browse for a file using configured sources."""
+        """Browse for a file from sources whose conditions hold, else directly; None on cancel."""
         props = item_properties or {}
 
-        visible_sources = []
-        for source in sources:
-            if source.condition and not evaluate_condition(source.condition, props):
-                continue
-            visible = getattr(source, "visible", "")
-            if visible and not xbmc.getCondVisibility(visible):
-                continue
-            visible_sources.append(source)
+        visible_sources = [source for source in sources if is_shown(source, props)]
 
         if not visible_sources:
             if default_path:
