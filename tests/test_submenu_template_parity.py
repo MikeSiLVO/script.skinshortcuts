@@ -1,0 +1,57 @@
+"""Submenu templates build what menu templates build from the same XML."""
+
+from __future__ import annotations
+
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+from skinshortcuts.builders.template import TemplateBuilder
+from skinshortcuts.loaders.template import load_templates
+from skinshortcuts.models.menu import Menu, MenuDefaults, MenuItem
+
+
+def build(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    templates: str,
+    defaults: dict[str, str] | None = None,
+) -> tuple[ET.Element, list[str]]:
+    """Build over a mainmenu with one movies item and its submenu; root and notifications."""
+    path = tmp_path / "templates.xml"
+    path.write_text(templates, encoding="utf-8")
+    notified: list[str] = []
+    for module in ("builders", "loaders"):
+        monkeypatch.setattr(
+            f"skinshortcuts.{module}.template.notify",
+            lambda h, m, *_: notified.append(f"{h}: {m}"),
+        )
+    main = Menu(
+        name="mainmenu",
+        items=[MenuItem(name="movies", label="Movies")],
+        defaults=MenuDefaults(properties=dict(defaults or {})),
+    )
+    sub = Menu(name="mainmenu/movies", items=[MenuItem(name="a", label="A")], is_submenu=True)
+    return TemplateBuilder(load_templates(path), [main, sub]).build(), notified
+
+
+def include_text(root: ET.Element, name: str) -> str:
+    """Serialize one include, empty when it was not built."""
+    elem = root.find(f"include[@name='{name}']")
+    return "" if elem is None else ET.tostring(elem, encoding="unicode")
+
+
+def test_nosuffix_expression_in_property_and_var_conditions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A nosuffix $EXP in a submenu property or var condition tests the main item."""
+    root, _ = build(tmp_path, monkeypatch, """<templates>
+  <expressions><expression name="isMovies" nosuffix="true">name=movies</expression></expressions>
+  <submenu include="Sub" level="1">
+    <property name="p" condition="$EXP[isMovies]">yes</property>
+    <var name="v"><value condition="$EXP[isMovies]">also</value></var>
+    <controls><control type="list"><label>[$PROPERTY[p]|$PROPERTY[v]]</label></control></controls>
+  </submenu>
+</templates>""")
+    assert "[yes|also]" in include_text(root, "skinshortcuts-Sub")

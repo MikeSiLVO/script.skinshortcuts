@@ -272,9 +272,7 @@ class TemplateBuilder:
         for prop in submenu_tpl.properties:
             if prop.name in resolved_props:
                 continue
-            if prop.condition and not evaluate_condition(
-                self._expand_expressions(prop.condition), context
-            ):
+            if prop.condition and not self._eval_condition(prop.condition, parent_item, context):
                 continue
             resolved_props.add(prop.name)
             if prop.from_source:
@@ -291,7 +289,7 @@ class TemplateBuilder:
         for var in submenu_tpl.vars:
             for val in var.values:
                 if val.condition:
-                    if evaluate_condition(self._expand_expressions(val.condition), context):
+                    if self._eval_condition(val.condition, parent_item, context):
                         context[var.name] = val.value
                         break
                 else:
@@ -1142,14 +1140,14 @@ class TemplateBuilder:
     def _eval_condition(
         self,
         condition: str,
-        item: MenuItem,
+        item: MenuItem | None,
         context: dict[str, str],
     ) -> bool:
-        """Evaluate a condition against a menu item."""
+        """Evaluate a condition against resolved properties over a menu item's own, if any."""
         condition = self._expand_expressions(condition)
         condition = self._strip_nosuffix_markers(condition)
 
-        properties = {**item.properties, **context}
+        properties = {**(item.properties if item else {}), **context}
 
         return evaluate_condition(condition, properties)
 
