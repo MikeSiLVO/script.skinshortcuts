@@ -156,21 +156,17 @@ class PropertiesMixin:
         if not item:
             return False
 
+        suffix = self.property_suffix if button.suffix else ""
         requires = button.requires or (prop.requires if prop else "")
-        if requires:
-            requires_name = requires
-            if button.suffix and self.property_suffix:
-                requires_name = f"{requires}{self.property_suffix}"
-            if not self._requires_met(item, requires_name):
-                xbmcgui.Dialog().notification(
-                    LANGUAGE(32183),
-                    LANGUAGE(32184) % requires_name,
-                )
-                return True
+        requires_name = f"{requires}{suffix}" if requires else ""
+        if requires_name and not self._requires_met(item, requires_name):
+            xbmcgui.Dialog().notification(
+                LANGUAGE(32183),
+                LANGUAGE(32184) % requires_name,
+            )
+            return True
 
-        prop_name = prop.name if prop else button.property_name
-        if button.suffix and self.property_suffix:
-            prop_name = f"{prop_name}{self.property_suffix}"
+        prop_name = f"{prop.name if prop else button.property_name}{suffix}"
 
         prop_type = button.type or (prop.type if prop else "")
 
