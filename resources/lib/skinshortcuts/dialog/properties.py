@@ -60,6 +60,17 @@ def _condition_matches(condition: str, item_props: dict[str, str], suffix: str) 
     return evaluate_condition(condition, item_props)
 
 
+# Dialog().browse type per background that browses for its path: image file, folder
+_BROWSE_TYPES = {BackgroundType.BROWSE: 2, BackgroundType.MULTI: 0}
+
+
+def _needs_custom_path(bg: Background) -> bool:
+    """Whether picking the background also needs a file, folder or playlist picked."""
+    if bg.type in _BROWSE_TYPES:
+        return True
+    return bg.type in (BackgroundType.PLAYLIST, BackgroundType.LIVE_PLAYLIST) and not bg.path
+
+
 class PropertiesMixin:
     """Mixin providing property management: widget, background, toggle, text, number, options."""
 
@@ -329,55 +340,32 @@ class PropertiesMixin:
                 return
             if bg is False:
                 self._clear_background_properties(item, prefix)
-                self._refresh_selected_item()
-                return
-
-            if bg.type == BackgroundType.BROWSE:
-                path = self._browse_with_sources(
-                    sources=bg.browse_sources,
-                    title=resolve_label(bg.label),
-                    browse_type=2,  # Image file
-                    item_properties=item.properties,
-                    default_path=bg.path,
-                )
-                if path:
-                    self._set_background_properties_custom(item, prefix, bg, path)
-                    self._refresh_selected_item()
-                    return
-                continue
-
-            if bg.type == BackgroundType.MULTI:
-                path = self._browse_with_sources(
-                    sources=bg.browse_sources,
-                    title=resolve_label(bg.label),
-                    browse_type=0,  # Folder
-                    item_properties=item.properties,
-                    default_path=bg.path,
-                )
-                if path:
-                    self._set_background_properties_custom(item, prefix, bg, path)
-                    self._refresh_selected_item()
-                    return
-                continue
-
-            if bg.type in (BackgroundType.PLAYLIST, BackgroundType.LIVE_PLAYLIST) and not bg.path:
-                base, suffix = _split_suffix(prefix)
-                current_playlist = lookup(f"{base}Path{suffix}", item.properties) or ""
-                result = self._pick_playlist(
-                    bg.sources, bg.label if bg.sources else "", current_playlist
-                )
-                if result:
-                    path, display_label, playlist_type = result
-                    self._set_background_properties_custom(
-                        item, prefix, bg, path, display_label, playlist_type
-                    )
-                    self._refresh_selected_item()
-                    return
-                continue
-
-            self._set_background_properties(item, prefix, bg)
+            elif _needs_custom_path(bg):
+                custom = self._pick_background_path(item, prefix, bg)
+                if not custom:
+                    continue
+                self._set_background_properties_custom(item, prefix, bg, *custom)
+            else:
+                self._set_background_properties(item, prefix, bg)
             self._refresh_selected_item()
             return
+
+    def _pick_background_path(
+        self, item: MenuItem, prefix: str, bg: Background
+    ) -> tuple[str, str | None, str | None] | None:
+        """Pick the path a background needs, with a playlist's label and type; None on cancel."""
+        if bg.type in _BROWSE_TYPES:
+            path = self._browse_with_sources(
+                sources=bg.browse_sources,
+                title=resolve_label(bg.label),
+                browse_type=_BROWSE_TYPES[bg.type],
+                item_properties=item.properties,
+                default_path=bg.path,
+            )
+            return (path, None, None) if path else None
+        base, suffix = _split_suffix(prefix)
+        current_playlist = lookup(f"{base}Path{suffix}", item.properties) or ""
+        return self._pick_playlist(bg.sources, bg.label if bg.sources else "", current_playlist)
 
     def _set_background_properties(self, item: MenuItem, prefix: str, bg) -> None:
         """Set background properties on item with auto-populated values."""
