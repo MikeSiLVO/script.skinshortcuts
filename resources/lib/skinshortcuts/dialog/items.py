@@ -74,6 +74,21 @@ def _browse_for_file(browse_type: int, title: str, start: str = "") -> str:
     return normalize_image(result) if isinstance(result, str) else ""
 
 
+def _source_rows(sources: list[IconSource | BrowseSource]) -> list[xbmcgui.ListItem]:
+    """ListItems the select dialog shows for browse sources."""
+    listitems = []
+    for source in sources:
+        label = resolve_label(source.label) if source.label else source.path
+        listitem = xbmcgui.ListItem(label, offscreen=True)
+        if source.icon:
+            listitem.setArt({"icon": source.icon})
+        row_path = "" if source.path.lower() == "browse" else source.path
+        listitem.setProperty("path", row_path)
+        listitem.setProperty("name", label)
+        listitems.append(listitem)
+    return listitems
+
+
 class ItemsMixin:
     """Mixin providing item operations: add, delete, move, edit, restore, reset, context menu."""
 
@@ -431,17 +446,7 @@ class ItemsMixin:
             return _browse_for_file(browse_type, title) or None
 
         while True:
-            listitems = []
-            for source in visible_sources:
-                label = resolve_label(source.label) if source.label else source.path
-                listitem = xbmcgui.ListItem(label, offscreen=True)
-                if source.icon:
-                    listitem.setArt({"icon": source.icon})
-                row_path = "" if source.path.lower() == "browse" else source.path
-                listitem.setProperty("path", row_path)
-                listitem.setProperty("name", label)
-                listitems.append(listitem)
-
+            listitems = _source_rows(visible_sources)
             selected = picker_select("browse", title, listitems, useDetails=True)
 
             if selected == -1:
