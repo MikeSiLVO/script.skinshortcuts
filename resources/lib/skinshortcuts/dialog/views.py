@@ -79,35 +79,8 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
     last = -1
 
     while True:
-        items = [
-            xbmcgui.ListItem(f"{xbmc.getLocalizedString(14022)} >", offscreen=True),
-            xbmcgui.ListItem(f"{xbmc.getLocalizedString(24001)} >", offscreen=True),
-        ]
-        items[0].setArt({"icon": "DefaultFolder.png"})
-        items[1].setArt({"icon": "DefaultAddonProgram.png"})
-        items[0].setProperty("name", "library")
-        items[1].setProperty("name", "plugins")
-
-        plugin_overrides = _get_all_plugin_overrides(userdata)
-        for plugin_id in sorted(plugin_overrides):
-            item = xbmcgui.ListItem(LANGUAGE(32189) % plugin_id, offscreen=True)
-            item.setArt({"icon": "DefaultAddonVideo.png"})
-            item.setProperty("name", plugin_id)
-            item.setProperty("reset", "true")
-            items.append(item)
-
-        reset_library = xbmcgui.ListItem(LANGUAGE(32164), offscreen=True)
-        reset_library.setArt({"icon": "DefaultIconWarning.png"})
-        reset_library.setProperty("name", "library")
-        reset_library.setProperty("reset", "true")
-        items.append(reset_library)
-
-        reset_plugins = xbmcgui.ListItem(LANGUAGE(32165), offscreen=True)
-        reset_plugins.setArt({"icon": "DefaultIconWarning.png"})
-        reset_plugins.setProperty("name", "plugins")
-        reset_plugins.setProperty("reset", "true")
-        items.append(reset_plugins)
-
+        plugin_overrides = sorted(_get_all_plugin_overrides(userdata))
+        items = _view_menu_rows(plugin_overrides)
         selected = picker_select(
             "viewmenu", LANGUAGE(32185), items, useDetails=True, preselect=min(last, len(items) - 1)
         )
@@ -117,13 +90,12 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
         last = selected
 
         if selected == 0:
-            if _browse_source_menu(config, userdata, "library", xbmc.getLocalizedString(14022)):
-                changed = True
+            library = xbmc.getLocalizedString(14022)
+            changed |= _browse_source_menu(config, userdata, "library", library)
         elif selected == 1:
-            if _browse_plugins_menu(config, userdata):
-                changed = True
+            changed |= _browse_plugins_menu(config, userdata)
         elif selected < 2 + len(plugin_overrides):
-            plugin_id = sorted(plugin_overrides)[selected - 2]
+            plugin_id = plugin_overrides[selected - 2]
             if _confirm_reset(LANGUAGE(32198) % plugin_id):
                 _clear_plugin_views(userdata, plugin_id)
                 changed = True
@@ -131,12 +103,43 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
             if _confirm_reset(LANGUAGE(32187)):
                 userdata.views.pop("library", None)
                 changed = True
-        else:
-            if _confirm_reset(LANGUAGE(32188)):
-                _clear_all_plugin_views(userdata)
-                changed = True
+        elif _confirm_reset(LANGUAGE(32188)):
+            _clear_all_plugin_views(userdata)
+            changed = True
 
     return changed
+
+
+def _view_menu_rows(plugin_overrides: list[str]) -> list[xbmcgui.ListItem]:
+    """Build the view menu rows: library, plugins, then the reset rows."""
+    items = [
+        xbmcgui.ListItem(f"{xbmc.getLocalizedString(14022)} >", offscreen=True),
+        xbmcgui.ListItem(f"{xbmc.getLocalizedString(24001)} >", offscreen=True),
+    ]
+    items[0].setArt({"icon": "DefaultFolder.png"})
+    items[1].setArt({"icon": "DefaultAddonProgram.png"})
+    items[0].setProperty("name", "library")
+    items[1].setProperty("name", "plugins")
+
+    for plugin_id in plugin_overrides:
+        item = xbmcgui.ListItem(LANGUAGE(32189) % plugin_id, offscreen=True)
+        item.setArt({"icon": "DefaultAddonVideo.png"})
+        item.setProperty("name", plugin_id)
+        item.setProperty("reset", "true")
+        items.append(item)
+
+    reset_library = xbmcgui.ListItem(LANGUAGE(32164), offscreen=True)
+    reset_library.setArt({"icon": "DefaultIconWarning.png"})
+    reset_library.setProperty("name", "library")
+    reset_library.setProperty("reset", "true")
+    items.append(reset_library)
+
+    reset_plugins = xbmcgui.ListItem(LANGUAGE(32165), offscreen=True)
+    reset_plugins.setArt({"icon": "DefaultIconWarning.png"})
+    reset_plugins.setProperty("name", "plugins")
+    reset_plugins.setProperty("reset", "true")
+    items.append(reset_plugins)
+    return items
 
 
 def _browse_source_menu(
