@@ -318,35 +318,44 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
         stamp("skinshortcuts-isRequired", "True" if item.required else "False")
         stamp("skinshortcuts-isProtected", "True" if item.protection else "False")
 
-        widget_name = item.properties.get("widget", "")
-        has_widget = bool(widget_name or item.properties.get("widgetPath"))
-        if has_widget:
-            stamp("widget", widget_name)
-            stamp("widgetLabel", _display_label(item.properties.get("widgetLabel", "")))
-            stamp("widgetPath", item.properties.get("widgetPath", ""))
-            stamp("widgetType", item.properties.get("widgetType", ""))
-            stamp("widgetTarget", item.properties.get("widgetTarget", ""))
-            stamp("widgetSource", item.properties.get("widgetSource", ""))
-        else:
-            stamp("widget", "")
-            stamp("widgetLabel", "")
-            stamp("widgetPath", "")
-            stamp("widgetType", "")
-            stamp("widgetTarget", "")
-            stamp("widgetSource", "")
+        has_widget = bool(item.properties.get("widget") or item.properties.get("widgetPath"))
+        widget = item.properties if has_widget else {}
+        stamp("widget", widget.get("widget", ""))
+        stamp("widgetLabel", _display_label(widget.get("widgetLabel", "")))
+        stamp("widgetPath", widget.get("widgetPath", ""))
+        stamp("widgetType", widget.get("widgetType", ""))
+        stamp("widgetTarget", widget.get("widgetTarget", ""))
+        stamp("widgetSource", widget.get("widgetSource", ""))
 
-        background_name = item.properties.get("background", "")
-        if background_name:
-            stamp("background", background_name)
-            stamp("backgroundLabel", _display_label(item.properties.get("backgroundLabel", "")))
-            stamp("backgroundPath", item.properties.get("backgroundPath", ""))
-        else:
-            stamp("background", "")
-            stamp("backgroundLabel", "")
-            stamp("backgroundPath", "")
+        background = item.properties if item.properties.get("background") else {}
+        stamp("background", background.get("background", ""))
+        stamp("backgroundLabel", _display_label(background.get("backgroundLabel", "")))
+        stamp("backgroundPath", background.get("backgroundPath", ""))
 
-        effective_props = self._get_effective_properties(item)
-        for prop_name, prop_value in effective_props.items():
+        for name, value in self._effective_property_values(item, has_widget):
+            stamp(name, value)
+
+        if self.manager:
+            if self._has_submenu(item):
+                stamp("hasSubmenu", "true")
+                stamp("submenu", item.submenu or "")
+
+            is_modified = self.manager.is_item_modified(self.menu_id, item.name)
+            stamp("isResettable", "true" if is_modified else "")
+
+        return _ListItemValues(
+            label=resolve_label(item.label),
+            label2=item.action or "",
+            icon=_display_label(item.icon) if item.icon else "",
+            properties=props,
+        )
+
+    def _effective_property_values(
+        self, item: MenuItem, has_widget: bool
+    ) -> list[tuple[str, str]]:
+        """Name and value pairs the other effective properties show, blank without their widget."""
+        pairs: list[tuple[str, str]] = []
+        for prop_name, prop_value in self._get_effective_properties(item).items():
             if prop_name in (
                 "widget",
                 "widgetPath",
@@ -363,43 +372,30 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
             ):
                 continue
             if self._is_widget_dependent(prop_name):
-                if "." in prop_name:
-                    suffix = "." + prop_name.split(".", 1)[-1]
-                    slot_widget = item.properties.get(f"widget{suffix}", "")
-                else:
-                    slot_widget = has_widget
+                slot_widget = (
+                    item.properties.get(f"widget.{prop_name.split('.', 1)[1]}", "")
+                    if "." in prop_name
+                    else has_widget
+                )
                 if not slot_widget:
-                    stamp(prop_name, "")
-                    stamp(f"{prop_name}Label", "")
+                    pairs += [(prop_name, ""), (f"{prop_name}Label", "")]
                     continue
             if prop_name.split(".")[0].endswith("Label"):
                 prop_value = _display_label(prop_value)
-            stamp(prop_name, prop_value)
+            pairs.append((prop_name, prop_value))
             resolved_label = self._get_property_label(prop_name, prop_value)
             if resolved_label:
-                stamp(f"{prop_name}Label", resolved_label)
+                pairs.append((f"{prop_name}Label", resolved_label))
+        return pairs
 
-        if self.manager:
-            template = (
-                self.manager.config.get_default_menu(item.submenu)
-                if item.submenu
-                else None
-            )
-            instance = self.manager.working.get(submenu_key(self.menu_id, item.name))
-            effective = instance if instance is not None else template
-            if effective and any(not entry.is_placeholder for entry in effective.items):
-                stamp("hasSubmenu", "true")
-                stamp("submenu", item.submenu or "")
-
-            is_modified = self.manager.is_item_modified(self.menu_id, item.name)
-            stamp("isResettable", "true" if is_modified else "")
-
-        return _ListItemValues(
-            label=resolve_label(item.label),
-            label2=item.action or "",
-            icon=_display_label(item.icon) if item.icon else "",
-            properties=props,
-        )
+    def _has_submenu(self, item: MenuItem) -> bool:
+        """Whether the item's submenu, the user's copy else the skin's, holds non-placeholders."""
+        if self.manager is None:
+            return False
+        template = self.manager.config.get_default_menu(item.submenu) if item.submenu else None
+        instance = self.manager.working.get(submenu_key(self.menu_id, item.name))
+        effective = instance if instance is not None else template
+        return effective is not None and any(not e.is_placeholder for e in effective.items)
 
     def _is_widget_dependent(self, prop_name: str) -> bool:
         """Whether a property depends on a widget being set."""
