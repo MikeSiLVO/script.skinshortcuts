@@ -55,3 +55,40 @@ def test_nosuffix_expression_in_property_and_var_conditions(
   </submenu>
 </templates>""")
     assert "[yes|also]" in include_text(root, "skinshortcuts-Sub")
+
+
+EXPRESSIONS = """<expressions>
+    <expression name="outer">$EXP[inner] + a</expression>
+    <expression name="inner">b</expression>
+    <expression name="named">name=$PROPERTY[name]</expression>
+  </expressions>"""
+
+
+def test_nested_expression_in_controls(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An expression inside an expression expands in submenu controls, as in menu templates."""
+    root, _ = build(tmp_path, monkeypatch, f"""<templates>{EXPRESSIONS}
+  <submenu include="Sub" level="1">
+    <controls><control type="list"><visible>$EXP[outer]</visible></control></controls>
+  </submenu>
+  <template include="T" menu="mainmenu">
+    <controls><control type="list"><visible>$EXP[outer]</visible></control></controls>
+  </template>
+</templates>""")
+    assert "<visible>[[b] + a]</visible>" in include_text(root, "skinshortcuts-template-T")
+    assert "<visible>[[b] + a]</visible>" in include_text(root, "skinshortcuts-Sub")
+
+
+def test_property_inside_an_expression_in_controls(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A $PROPERTY in an expression's value resolves in submenu controls, as in menu templates."""
+    root, _ = build(tmp_path, monkeypatch, f"""<templates>{EXPRESSIONS}
+  <submenu include="Sub" level="1">
+    <controls><control type="list"><visible>$EXP[named]</visible></control></controls>
+  </submenu>
+  <template include="T" menu="mainmenu">
+    <controls><control type="list"><visible>$EXP[named]</visible></control></controls>
+  </template>
+</templates>""")
+    assert "<visible>[name=movies]</visible>" in include_text(root, "skinshortcuts-template-T")
+    assert "<visible>[name=movies]</visible>" in include_text(root, "skinshortcuts-Sub")

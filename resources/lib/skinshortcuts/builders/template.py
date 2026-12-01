@@ -337,21 +337,14 @@ class TemplateBuilder:
         return result
 
     def _substitute_submenu_text(self, text: str, context: dict[str, str]) -> str:
-        """Substitute $PROPERTY[...] and $EXP[...] in submenu template text."""
+        """Substitute $EXP, $PROPERTY then $MATH in submenu template text."""
         def replace_property(m: re.Match[str]) -> str:
             return lookup(m.group(1), context) or ""
 
-        def replace_exp(m: re.Match[str]) -> str:
-            exp_name = m.group(1)
-            expr = self.schema.get_expression(exp_name)
-            if expr:
-                return expr.value
-            return m.group(0)
-
+        if "$EXP[" in text:
+            text = self._strip_nosuffix_markers(self._expand_expressions(text))
         text = _PROPERTY_PATTERN.sub(replace_property, text)
-        text = _EXP_PATTERN.sub(replace_exp, text)
-        text = process_math_expressions(text, context)
-        return text
+        return process_math_expressions(text, context)
 
     def _expand_submenu_items(
         self,
