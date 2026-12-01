@@ -582,7 +582,13 @@ def _parse_shortcut_groupings(
     groupings_elem = _groupings_for_menu(root, menu_id)
     if groupings_elem is None:
         return []
+    return _parse_shortcut_items(groupings_elem, path, overrides)
 
+
+def _parse_shortcut_items(
+    elem, path: str, overrides: IconOverrides
+) -> list[Shortcut | ShortcutGroup | Content | Input]:
+    """Parse the shortcuts, groups, content and inputs under an element, in document order."""
     parsers = {
         "group": lambda child: _parse_shortcut_group(child, path, overrides),
         "shortcut": lambda child: _parse_shortcut(child, path, overrides),
@@ -590,7 +596,7 @@ def _parse_shortcut_groupings(
         "input": lambda child: _parse_input(child, path, overrides),
     }
     items: list[Shortcut | ShortcutGroup | Content | Input] = []
-    for child in groupings_elem:
+    for child in elem:
         parse = parsers.get(child.tag)
         parsed = parse(child) if parse else None
         if parsed:
@@ -615,7 +621,7 @@ def _parse_shortcut_group(
     path: str,
     icon_overrides: IconOverrides | None = None,
 ) -> ShortcutGroup | None:
-    """Parse a shortcut group element (supports nested groups, shortcuts, content, and inputs)."""
+    """Parse a shortcut group and its items, reporting one with no name, or no label unless flat."""
     overrides = icon_overrides or IconOverrides()
     group_name = get_attr(elem, "name")
     label = get_attr(elem, "label")
@@ -635,25 +641,7 @@ def _parse_shortcut_group(
 
     condition = get_attr(elem, "condition") or ""
     icon = get_attr(elem, "icon") or ""
-    items: list[Shortcut | ShortcutGroup | Content | Input] = []
-
-    for child in elem:
-        if child.tag == "shortcut":
-            shortcut = _parse_shortcut(child, path, overrides)
-            if shortcut:
-                items.append(shortcut)
-        elif child.tag == "group":
-            nested = _parse_shortcut_group(child, path, overrides)
-            if nested:
-                items.append(nested)
-        elif child.tag == "content":
-            content = parse_content(child, path, "Shortcut Error")
-            if content:
-                items.append(content)
-        elif child.tag == "input":
-            input_item = _parse_input(child, path, overrides)
-            if input_item:
-                items.append(input_item)
+    items = _parse_shortcut_items(elem, path, overrides)
 
     visible = get_attr(elem, "visible") or ""
     return ShortcutGroup(
