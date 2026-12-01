@@ -61,9 +61,9 @@ def test_plugin_override_marks_addon_then_content_and_view_lists(
 ) -> None:
     seen, answers = selects
     monkeypatch.setattr(views, "_get_video_plugins", lambda: [("plugin.a", "A")])
-    answers += [0, 0, -1]
+    answers += [0, 0, -1, -1, -1]
     views._add_plugin_override(CONFIG, UserData())
-    assert seen == ["addon", "content", "view"]
+    assert seen == ["addon", "content", "view", "content", "addon"]
 
 
 def test_top_menu_marks_viewmenu(selects: tuple[list[str], list[int]]) -> None:

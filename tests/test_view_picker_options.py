@@ -77,7 +77,7 @@ def test_addon_list_names_each_addon(
 ) -> None:
     shown, answers = lists
     monkeypatch.setattr(views, "_get_video_plugins", lambda: [("plugin.a", "A")])
-    answers += [0, -1]
+    answers += [0, -1, -1]
     views._add_plugin_override(CONFIG, UserData())
     assert _props(shown[0], "name") == ["plugin.a"]
     assert _props(shown[1], "name") == ["movies"]

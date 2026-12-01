@@ -67,7 +67,7 @@ def test_override_list_leaves_out_single_view_types(
 ) -> None:
     shown, answers = lists
     monkeypatch.setattr(views, "_get_video_plugins", lambda: [("plugin.a", "A")])
-    answers += [0, 0, -1]
+    answers += [0, 0, -1, -1, -1]
     views._add_plugin_override(CONFIG, UserData())
     assert _props(shown[1], "name") == ["movies"]
     assert _props(shown[2], "content") == ["movies", "movies"]

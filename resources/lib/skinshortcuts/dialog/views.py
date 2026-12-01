@@ -76,6 +76,7 @@ def _set_dialog_property(active: bool) -> None:
 def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
     """Browse the main menu: library and plugin submenus, plus view resets."""
     changed = False
+    last = -1
 
     while True:
         items = [
@@ -107,10 +108,13 @@ def _browse_main_menu(config: ViewConfig, userdata: UserData) -> bool:
         reset_plugins.setProperty("reset", "true")
         items.append(reset_plugins)
 
-        selected = picker_select("viewmenu", LANGUAGE(32185), items, useDetails=True)
+        selected = picker_select(
+            "viewmenu", LANGUAGE(32185), items, useDetails=True, preselect=min(last, len(items) - 1)
+        )
 
         if selected == -1:
             break
+        last = selected
 
         if selected == 0:
             if _browse_source_menu(config, userdata, "library", xbmc.getLocalizedString(14022)):
@@ -144,6 +148,7 @@ def _browse_source_menu(
     """Browse library or plugin content types and the view set for each."""
     changed = False
     rules = _get_pickable_content(config)
+    last = -1
 
     while True:
         items = []
@@ -165,10 +170,11 @@ def _browse_source_menu(
             item.setProperty("name", content.name)
             items.append(item)
 
-        selected = picker_select("content", title, items, useDetails=True)
+        selected = picker_select("content", title, items, useDetails=True, preselect=last)
 
         if selected == -1:
             break
+        last = selected
 
         content = rules[selected]
         if _pick_view_for_content(config, userdata, content, source):
@@ -181,6 +187,7 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
     """Browse plugin content types and the view set for each, plus a row to add an override."""
     changed = False
     rules = _get_pickable_content(config)
+    last = -1
 
     while True:
         items = []
@@ -207,11 +214,12 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
         items.append(add_override)
 
         selected = picker_select(
-            "content", xbmc.getLocalizedString(24001), items, useDetails=True
+            "content", xbmc.getLocalizedString(24001), items, useDetails=True, preselect=last
         )
 
         if selected == -1:
             break
+        last = selected
 
         if selected < len(rules):
             content = rules[selected]
@@ -231,33 +239,44 @@ def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
         xbmcgui.Dialog().notification(LANGUAGE(32167), LANGUAGE(32168))
         return False
 
-    items = []
-    for plugin_id, plugin_name in plugins:
-        item = xbmcgui.ListItem(plugin_name, offscreen=True)
-        item.setArt({"icon": f"special://home/addons/{plugin_id}/icon.png"})
-        item.setProperty("name", plugin_id)
-        items.append(item)
+    last = -1
+    while True:
+        items = []
+        for plugin_id, plugin_name in plugins:
+            item = xbmcgui.ListItem(plugin_name, offscreen=True)
+            item.setArt({"icon": f"special://home/addons/{plugin_id}/icon.png"})
+            item.setProperty("name", plugin_id)
+            items.append(item)
 
-    selected = picker_select("addon", LANGUAGE(32169), items, useDetails=True)
-    if selected == -1:
-        return False
+        selected = picker_select("addon", LANGUAGE(32169), items, useDetails=True, preselect=last)
+        if selected == -1:
+            return False
+        last = selected
 
-    plugin_id = plugins[selected][0]
+        if _pick_override_content(config, userdata, plugins[selected][0]):
+            return True
+
+
+def _pick_override_content(config: ViewConfig, userdata: UserData, plugin_id: str) -> bool:
+    """Pick a content type and record its view for a plugin override; False if backed out."""
     rules = _get_pickable_content(config)
+    last = -1
 
-    content_items = []
-    for content in rules:
-        item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
-        item.setArt({"icon": content.icon or "DefaultFolder.png"})
-        item.setProperty("name", content.name)
-        content_items.append(item)
+    while True:
+        items = []
+        for content in rules:
+            item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
+            item.setArt({"icon": content.icon or "DefaultFolder.png"})
+            item.setProperty("name", content.name)
+            items.append(item)
 
-    content_selected = picker_select("content", LANGUAGE(32186), content_items, useDetails=True)
-    if content_selected == -1:
-        return False
+        selected = picker_select("content", LANGUAGE(32186), items, useDetails=True, preselect=last)
+        if selected == -1:
+            return False
+        last = selected
 
-    content = rules[content_selected]
-    return _pick_view_for_content(config, userdata, content, plugin_id)
+        if _pick_view_for_content(config, userdata, rules[selected], plugin_id):
+            return True
 
 
 def _pick_view_for_content(
