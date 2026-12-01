@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from ..models.template import (
         ItemsDefinition,
         Preset,
+        PresetGroupChild,
         PresetGroupReference,
         PresetReference,
         PropertyGroup,
@@ -950,12 +951,9 @@ class TemplateBuilder:
 
         suffix = override_suffix if override_suffix else ref.suffix
 
-        for row in preset.rows:
-            if self._condition_holds(row.condition, item, context, suffix):
-                for attr_name, attr_value in row.values.items():
-                    if attr_name not in context:
-                        self._set_template_value(context, attr_name, attr_value)
-                return
+        values = self._get_preset_values(preset, item, context, suffix)
+        if values:
+            self._set_missing_values(context, values)
 
     def _apply_preset_group(
         self,
@@ -964,7 +962,7 @@ class TemplateBuilder:
         context: dict[str, str],
         override_suffix: str = "",
     ) -> None:
-        """Apply a presetGroup, children evaluated in document order with first match winning."""
+        """Apply a presetGroup to unset properties: first matching child with values wins."""
         group = self.schema.get_preset_group(ref.name)
         if not group:
             return
@@ -974,21 +972,25 @@ class TemplateBuilder:
         for child in group.children:
             if not self._condition_holds(child.condition, item, context, suffix):
                 continue
-
-            if child.preset_name:
-                preset = self.schema.get_preset(child.preset_name)
-                if preset:
-                    values = self._get_preset_values(preset, item, context, suffix)
-                    if values:
-                        for attr_name, attr_value in values.items():
-                            if attr_name not in context:
-                                self._set_template_value(context, attr_name, attr_value)
-                        return
-            elif child.values:
-                for attr_name, attr_value in child.values.items():
-                    if attr_name not in context:
-                        self._set_template_value(context, attr_name, attr_value)
+            values = self._preset_child_values(child, item, context, suffix)
+            if values:
+                self._set_missing_values(context, values)
                 return
+
+    def _preset_child_values(
+        self, child: PresetGroupChild, item: MenuItem, context: dict[str, str], suffix: str
+    ) -> dict[str, str] | None:
+        """Values a presetGroup child sets: its own, or its named preset's first matching row."""
+        if not child.preset_name:
+            return child.values
+        preset = self.schema.get_preset(child.preset_name)
+        return self._get_preset_values(preset, item, context, suffix) if preset else None
+
+    def _set_missing_values(self, context: dict[str, str], values: dict[str, str]) -> None:
+        """Set each template value whose name the context does not hold yet."""
+        for name, value in values.items():
+            if name not in context:
+                self._set_template_value(context, name, value)
 
     def _set_template_value(self, context: dict[str, str], name: str, value: str) -> None:
         """Set a template-computed property, also under the output's suffix for its conditions."""
