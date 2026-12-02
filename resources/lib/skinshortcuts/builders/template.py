@@ -1232,31 +1232,36 @@ class TemplateBuilder:
             elem.set("_skinshortcuts_onclick", "true")
             elem.text = ""
 
-        include_name = elem.get("include")
-        if include_name:
-            condition = elem.get("condition", "")
-            if not self._condition_holds(condition, item, context, context["suffix"]):
-                elem.set("_skinshortcuts_remove", "true")
-                for attr in ("include", "condition", "wrap"):
-                    elem.attrib.pop(attr, None)
-                return True
-            include_def = self.schema.get_include(include_name)
-            if include_def is None:
-                self._warn_missing_include(include_name)
-                elem.set("_skinshortcuts_remove", "true")
-                return True
-            if include_def.controls is not None:
-                elem.set("_skinshortcuts_include", include_name)
-                if get_bool(elem, "wrap"):
-                    elem.set("_skinshortcuts_wrap", "true")
-                for attr in ("include", "condition", "wrap"):
-                    elem.attrib.pop(attr, None)
+        if elem.get("include") and self._mark_include(elem, context, item):
+            return True
 
         insert_name = elem.get("insert")
         if insert_name:
             elem.set("_skinshortcuts_insert", insert_name)
             elem.attrib.pop("insert", None)
             return True
+        return False
+
+    def _mark_include(self, elem: ET.Element, context: dict[str, str], item: MenuItem) -> bool:
+        """Mark include marker to expand; True when condition or unknown name (warned) drops it."""
+        include_name = elem.get("include", "")
+        condition = elem.get("condition", "")
+        if not self._condition_holds(condition, item, context, context["suffix"]):
+            elem.set("_skinshortcuts_remove", "true")
+            for attr in ("include", "condition", "wrap"):
+                elem.attrib.pop(attr, None)
+            return True
+        include_def = self.schema.get_include(include_name)
+        if include_def is None:
+            self._warn_missing_include(include_name)
+            elem.set("_skinshortcuts_remove", "true")
+            return True
+        if include_def.controls is not None:
+            elem.set("_skinshortcuts_include", include_name)
+            if get_bool(elem, "wrap"):
+                elem.set("_skinshortcuts_wrap", "true")
+            for attr in ("include", "condition", "wrap"):
+                elem.attrib.pop(attr, None)
         return False
 
     def _handle_include_substitution(self, elem: ET.Element) -> None:
