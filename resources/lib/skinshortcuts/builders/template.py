@@ -857,9 +857,11 @@ class TemplateBuilder:
         self,
         text: str,
         parent_context: dict[str, str] | None,
-        parent_item: MenuItem,
+        parent_item: MenuItem | None,
     ) -> str:
-        """Substitute $PARENT[...] from the parent's context, then the parent item."""
+        """Substitute $PARENT[...] from parent's context, then parent item; skipped without one."""
+        if parent_item is None:
+            return text
 
         def replace_parent(match: re.Match) -> str:
             name = match.group(1)
@@ -1424,32 +1426,30 @@ class TemplateBuilder:
         parent_context: dict[str, str] | None = None,
         parent_item: MenuItem | None = None,
     ) -> None:
-        """Apply property transformations from an ItemsDefinition."""
+        """Apply items template's property, var, preset and group transforms, $PARENT[] resolved."""
         resolved_props: set[str] = set()
         for prop in items_def.properties:
             if prop.name in resolved_props:
                 continue
             value = self._resolve_property(prop, sub_item, sub_context, "")
             if value is not None:
-                if "$PARENT[" in value and parent_item is not None:
-                    value = self._substitute_parent_refs(value, parent_context, parent_item)
+                value = self._substitute_parent_refs(value, parent_context, parent_item)
                 sub_context[prop.name] = value
                 resolved_props.add(prop.name)
 
         for var in items_def.vars:
             value = self._resolve_var(var, sub_item, sub_context, "")
             if value is not None:
-                if "$PARENT[" in value and parent_item is not None:
-                    value = self._substitute_parent_refs(value, parent_context, parent_item)
-                sub_context[var.name] = value
+                sub_context[var.name] = self._substitute_parent_refs(
+                    value, parent_context, parent_item
+                )
 
         for ref in items_def.preset_refs:
-            if ref.condition and not self._eval_condition(ref.condition, sub_item, sub_context):
-                continue
-            self._apply_preset(ref, sub_item, sub_context, "")
+            if self._condition_holds(ref.condition, sub_item, sub_context):
+                self._apply_preset(ref, sub_item, sub_context, "")
 
         for ref in items_def.property_groups:
-            if ref.condition and not self._eval_condition(ref.condition, sub_item, sub_context):
+            if not self._condition_holds(ref.condition, sub_item, sub_context):
                 continue
             group = self.schema.get_property_group(ref.name)
             if group:
