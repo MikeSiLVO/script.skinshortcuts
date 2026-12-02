@@ -69,6 +69,12 @@ def parse_xml(path: str | Path, expected_root: str, error_class: type[ConfigErro
     if root.tag != expected_root:
         raise fail(f"Expected <{expected_root}>, got <{root.tag}>")
 
+    _normalize_names(root, path.name)
+    return root
+
+
+def _normalize_names(root: ET.Element, file_name: str) -> None:
+    """Normalize script element and attribute names case-insensitively, logging old attributes."""
     for elem in root.iter():
         elem.tag = _ELEMENTS.get(elem.tag.lower(), elem.tag)
         if any(key.lower() in _ATTRIBUTES or key.lower() in _RENAMED for key in elem.attrib):
@@ -77,7 +83,7 @@ def parse_xml(path: str | Path, expected_root: str, error_class: type[ConfigErro
                 name = _renamed_to(key, root.tag, elem.tag)
                 if name:
                     log_renamed(
-                        f'{path.name}: <{elem.tag} {key}="{value}"> uses a deprecated attribute; '
+                        f'{file_name}: <{elem.tag} {key}="{value}"> uses a deprecated attribute; '
                         f"please update to use {name}, since {key} will be removed "
                         "in a future version"
                     )
@@ -86,8 +92,6 @@ def parse_xml(path: str | Path, expected_root: str, error_class: type[ConfigErro
                 attrib.setdefault(name, value)
             elem.attrib.clear()
             elem.attrib.update(attrib)
-
-    return root
 
 
 def get_text(elem: ET.Element, child: str, default: str = "") -> str:
