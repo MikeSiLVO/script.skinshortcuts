@@ -35,8 +35,8 @@ _ATTRIBUTES = {name.lower(): name for name in (
 )}
 # old name: (new name, file root, element), "" where any; a common word is held to its element
 _RENAMED = {
-    "template_only": ("templateOnly", "", ""),
-    "title": ("heading", "properties", "button"),
+    "template_only": ("templateOnly", "", ""),  # deprecated
+    "title": ("heading", "properties", "button"),  # deprecated
 }
 
 
