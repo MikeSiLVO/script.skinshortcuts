@@ -154,25 +154,7 @@ def _browse_source_menu(
     last = -1
 
     while True:
-        items = []
-        for content in rules:
-            current_view = userdata.get_view(source, content.name)
-
-            default_id = content.get_default(is_plugin=source != "library")
-
-            view_id = current_view or default_id
-            view_label = ""
-            if view_id:
-                view = config.get_view(view_id)
-                if view:
-                    view_label = resolve_label(view.label)
-
-            item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
-            item.setLabel2(view_label)
-            item.setArt({"icon": content.icon or "DefaultFolder.png"})
-            item.setProperty("name", content.name)
-            items.append(item)
-
+        items = _content_rows(config, userdata, rules, source)
         selected = picker_select("content", title, items, useDetails=True, preselect=last)
 
         if selected == -1:
@@ -193,25 +175,7 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
     last = -1
 
     while True:
-        items = []
-
-        for content in rules:
-            current_view = userdata.get_view("plugins", content.name)
-            default_id = content.get_default(is_plugin=True)
-
-            view_id = current_view or default_id
-            view_label = ""
-            if view_id:
-                view = config.get_view(view_id)
-                if view:
-                    view_label = resolve_label(view.label)
-
-            item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
-            item.setLabel2(view_label)
-            item.setArt({"icon": content.icon or "DefaultFolder.png"})
-            item.setProperty("name", content.name)
-            items.append(item)
-
+        items = _content_rows(config, userdata, rules, "plugins")
         add_override = xbmcgui.ListItem(f"{LANGUAGE(32166)} >", offscreen=True)
         add_override.setArt({"icon": "DefaultAddonProgram.png"})
         items.append(add_override)
@@ -233,6 +197,30 @@ def _browse_plugins_menu(config: ViewConfig, userdata: UserData) -> bool:
                 changed = True
 
     return changed
+
+
+def _content_rows(
+    config: ViewConfig, userdata: UserData, rules: list[ViewContent], source: str
+) -> list[xbmcgui.ListItem]:
+    """Build the content type rows, each with its view in the source, or the default, as label2."""
+    items = []
+    for content in rules:
+        current_view = userdata.get_view(source, content.name)
+        default_id = content.get_default(is_plugin=source != "library")
+
+        view_id = current_view or default_id
+        view_label = ""
+        if view_id:
+            view = config.get_view(view_id)
+            if view:
+                view_label = resolve_label(view.label)
+
+        item = xbmcgui.ListItem(resolve_label(content.label), offscreen=True)
+        item.setLabel2(view_label)
+        item.setArt({"icon": content.icon or "DefaultFolder.png"})
+        item.setProperty("name", content.name)
+        items.append(item)
+    return items
 
 
 def _add_plugin_override(config: ViewConfig, userdata: UserData) -> bool:
