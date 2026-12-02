@@ -12,7 +12,7 @@ from skinshortcuts.models.widget import Widget
 WIDGET_PARTS = constants.WIDGET_SIBLINGS + constants.WIDGET_EXTRAS
 
 FULL_WIDGET = Widget(
-    name="w", label="W", path="plugin://x/{menuitem}", type="movies", target="videos",
+    name="w", label="W", path="plugin://x/{item}", type="movies", target="videos",
     source="library", limit=10, sort_by="title", sort_order="ascending",
 )
 FULL_BG = Background(name="b", label="B", path="b.jpg", type=BackgroundType.STATIC)

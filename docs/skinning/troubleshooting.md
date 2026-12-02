@@ -64,9 +64,10 @@ Enable either, reproduce the problem, then read the log.
 
 ## Renamed names
 
-A log line saying an element "uses a deprecated attribute" points at an attribute that was renamed. The old name still works for now; a later version stops reading it.
+A log line saying an element "uses a deprecated attribute" or "uses a deprecated placeholder" points at a name that was renamed. The old name still works for now; a later version stops reading it.
 
 | Old name | New name |
 |---|---|
 | `template_only` | `templateOnly` |
 | `title` on a properties.xml `<button>` | `heading` |
+| `{menuitem}` in a widgets.xml `<path>` | `{item}` |

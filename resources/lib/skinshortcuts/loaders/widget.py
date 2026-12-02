@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..constants import TARGET_MAP
 from ..exceptions import WidgetConfigError
-from ..log import notify
+from ..log import log_renamed, notify
 from ..models.menu import Content
 from ..models.widget import Widget, WidgetConfig, WidgetGroup
 from .base import (
@@ -81,6 +81,12 @@ def _parse_widget(elem, path: str, default_source: str = "") -> Widget | None:
     if not widget_path and widget_type != "custom":
         report_missing("Widget Error", path, elem, "<path>")
         return None
+    if "{menuitem}" in widget_path:  # deprecated
+        log_renamed(
+            f'{Path(path).name}: <widget name="{widget_name}"> uses a deprecated placeholder; '
+            "please update to use {item}, since {menuitem} will be removed in a future version"
+        )
+        widget_path = widget_path.replace("{menuitem}", "{item}")
 
     source = get_attr(elem, "source") or default_source
 

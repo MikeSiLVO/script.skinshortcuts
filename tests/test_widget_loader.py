@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+from skinshortcuts.loaders import widget as widget_loader
 from skinshortcuts.loaders.widget import load_widgets
 from skinshortcuts.models.menu import Content
 from skinshortcuts.models.widget import Widget, WidgetGroup
@@ -14,6 +17,30 @@ def _write(tmp: Path, body: str) -> Path:
     path = tmp / "widgets.xml"
     path.write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<widgets>\n{body}\n</widgets>\n')
     return path
+
+
+def test_menuitem_placeholder_reads_as_item_and_is_logged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """The deprecated {menuitem} placeholder reads as {item} and is logged."""
+    logged: list[str] = []
+    monkeypatch.setattr(widget_loader, "log_renamed", logged.append)
+    path = _write(
+        tmp_path,
+        """
+        <widget name="custom" label="Custom" type="custom">
+          <path>$INCLUDE[skinshortcuts-{menuitem}-customwidget]</path>
+        </widget>
+        """,
+    )
+
+    widget = load_widgets(path).widgets[0]
+
+    assert widget.path == "$INCLUDE[skinshortcuts-{item}-customwidget]"
+    assert widget.item_properties("movies")["widgetPath"] == (
+        "$INCLUDE[skinshortcuts-movies-customwidget]"
+    )
+    assert len(logged) == 1 and "{item}" in logged[0]
 
 
 def test_root_widget_appears_in_widgets_and_groupings(tmp_path: Path):

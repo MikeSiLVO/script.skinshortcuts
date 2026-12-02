@@ -74,7 +74,7 @@ Widgets and groups are defined directly at the root level:
 
 | Element | Required | Default | Description |
 |---------|----------|---------|-------------|
-| `<path>` | Yes\* | - | Content path. \*Not required for `type="custom"` |
+| `<path>` | Yes\* | - | Content path; `{item}` becomes the name of the item the widget is set on. \*Not required for `type="custom"` |
 | `<limit>` | No | - | Maximum number of items |
 | `<sortby>` | No | - | Sort field |
 | `<sortorder>` | No | - | Sort direction: `ascending` or `descending` |

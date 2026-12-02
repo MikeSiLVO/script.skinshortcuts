@@ -49,8 +49,8 @@ class Widget:
     def item_properties(
         self, item_name: str = "", base: str = "widget", suffix: str = ""
     ) -> dict[str, str]:
-        """Item properties for this widget, empty ones kept; {menuitem} filled when item known."""
-        path = self.path.replace("{menuitem}", item_name) if item_name else self.path
+        """Item properties for this widget, empty ones kept; {item} filled when item known."""
+        path = self.path.replace("{item}", item_name) if item_name else self.path
         return {
             f"{base}Label{suffix}": self.label,
             f"{base}Path{suffix}": path,
