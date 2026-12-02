@@ -290,34 +290,37 @@ class PickersMixin:
                 actions = self._get_shortcut_actions(shortcut)
             if actions is None:
                 return
-
-            result_label = shortcut.label
-            self.manager.set_label(self.menu_id, item.name, result_label)
-            item.label = result_label
-            picked = [Action(action=a.action, condition=a.condition) for a in actions]
-            self.manager.set_action(self.menu_id, item.name, picked)
-            item.actions = picked
-
-            if shortcut.icon:
-                self.manager.set_icon(self.menu_id, item.name, shortcut.icon)
-                item.icon = shortcut.icon
-
-            self.manager.set_visible(self.menu_id, item.name, shortcut.item_visible)
-            item.visible = shortcut.item_visible
-
-            previous_submenu = item.submenu
-            new_submenu: str | None = None
-            if shortcut.name:
-                template = self.manager.config.get_default_menu(shortcut.name)
-                if template and template.is_submenu:
-                    new_submenu = shortcut.name
-
-            if new_submenu != previous_submenu:
-                self.manager.set_submenu(self.menu_id, item.name, new_submenu)
-                item.submenu = new_submenu
-                self.manager.drop_item_submenu(self.menu_id, item.name)
-
+            self._apply_shortcut(item, shortcut, actions)
             self._refresh_selected_item()
+
+    def _apply_shortcut(self, item: MenuItem, shortcut: Shortcut, actions: list[Action]) -> None:
+        """Apply a picked shortcut's label, actions, icon, visibility and submenu to the item."""
+        if not self.manager:
+            return
+
+        self.manager.set_label(self.menu_id, item.name, shortcut.label)
+        item.label = shortcut.label
+        picked = [Action(action=a.action, condition=a.condition) for a in actions]
+        self.manager.set_action(self.menu_id, item.name, picked)
+        item.actions = picked
+
+        if shortcut.icon:
+            self.manager.set_icon(self.menu_id, item.name, shortcut.icon)
+            item.icon = shortcut.icon
+
+        self.manager.set_visible(self.menu_id, item.name, shortcut.item_visible)
+        item.visible = shortcut.item_visible
+
+        new_submenu: str | None = None
+        if shortcut.name:
+            template = self.manager.config.get_default_menu(shortcut.name)
+            if template and template.is_submenu:
+                new_submenu = shortcut.name
+
+        if new_submenu != item.submenu:
+            self.manager.set_submenu(self.menu_id, item.name, new_submenu)
+            item.submenu = new_submenu
+            self.manager.drop_item_submenu(self.menu_id, item.name)
 
     def _get_shortcut_actions(self, shortcut: Shortcut) -> list[Action] | None:
         """Get actions from shortcut, showing playlist choice dialog if applicable."""
