@@ -54,6 +54,7 @@ Every condition and `from` source in steps 4 to 6 takes the output's suffix, or 
 - Each submenu item gets its own context (`_build_items_context`: menu defaults, its properties, built-ins, fallbacks), then the items template's properties, vars, presets and propertyGroups, without a suffix.
 - In its controls `$PROPERTY[...]` reads the submenu item and `$PARENT[...]` reads the parent item's context.
 - Its variableGroups build into the same variable map as the parent template's.
+- It builds no `<skinshortcuts>` markers; the loader reports and drops them.
 
 ## Raw templates
 
@@ -62,7 +63,7 @@ A raw template emits its controls once rather than once per item. `_collect_raw_
 - With no properties, vars, presets, presetGroups or propertyGroups, the controls are copied once and each `<skinshortcuts>visibility</skinshortcuts>` becomes an OR over every matching item.
 - Otherwise each item's context is resolved, items whose substituted controls come out identical are grouped, and one copy is emitted per group with visibility over that group.
 
-Raw templates build no variables and expand no `<skinshortcuts include>`; the loader reports either and drops the include markers.
+Raw templates build no variables and no include, insert or onclick markers; the loader reports each and drops those markers (`_drop_markers`).
 
 ## Variables
 

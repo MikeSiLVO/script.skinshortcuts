@@ -324,7 +324,7 @@ If 3 items use the global skin string fallback and 1 item has a custom `backgrou
 
 Without properties defined, raw mode outputs controls once with all visibility OR'd (no per-item processing).
 
-Raw templates do not build `<variables>`, `<variableGroup>` references or `<skinshortcuts include>` markers. Declare variables in a menu template, and use a Kodi `<include>` for shared controls.
+Raw templates do not build `<variables>`, `<variableGroup>` references, or `<skinshortcuts>` include, insert or onclick markers. Declare variables and inserts in a menu template, use a Kodi `<include>` for shared controls, and write `<onclick>` elements directly.
 
 ---
 
@@ -690,6 +690,8 @@ This enables creating button menus where each menu item becomes an individual bu
 |-------|-------------|
 | `visibility` | Generate visibility condition matching current item (per-item in menu mode, OR'd in raw mode; per-group when properties are defined) |
 | `onclick` | Generate onclick elements from item actions |
+
+Menu templates build every marker. Raw templates build only `visibility`, submenu templates only `insert`, and items templates none. Any other marker is reported and left out.
 
 ---
 
@@ -1376,7 +1378,7 @@ Template for submenu generation:
 
 ### Supported Content
 
-A submenu template builds `<property>` (literal, `from=` and `condition=`) and `<var>`, `$PROPERTY`, `$EXP` and `$MATH` in its controls, and `<skinshortcuts insert>` markers. It does not build `<propertyGroup>`, `<preset>`, `<presetGroup>`, `<variableGroup>`, `<variables>` or `<condition>`, and leaves `$IF` and `$PARENT` as written; each is reported. A `<skinshortcuts include>` marker is reported and left out; use a Kodi `<include>` instead.
+A submenu template builds `<property>` (literal, `from=` and `condition=`) and `<var>`, `$PROPERTY`, `$EXP` and `$MATH` in its controls, and `<skinshortcuts insert>` markers. It does not build `<propertyGroup>`, `<preset>`, `<presetGroup>`, `<variableGroup>`, `<variables>` or `<condition>`, and leaves `$IF` and `$PARENT` as written; each is reported. Its other `<skinshortcuts>` markers are reported and left out; write a Kodi `<include>`, `<onclick>` or `<visible>` instead.
 
 An items template it inserts keeps its `filter`. Its `<condition>` tests the main menu item, so a named submenu template ignores it, and its `<variableGroup>` references are not built.
 

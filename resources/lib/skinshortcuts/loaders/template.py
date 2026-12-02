@@ -60,14 +60,39 @@ _SUBMENU_TEXT_FIXES = {
 }
 
 
-def _drop_include_markers(controls: ET.Element | None) -> list[str]:
-    """Drop each <skinshortcuts include> marker from the tree, returning their names."""
-    dropped: list[str] = []
+_MARKERS = {
+    "include": ("<skinshortcuts include>", "use a Kodi <include>"),
+    "insert": ("<skinshortcuts insert>", "insert the items template from a menu template"),
+    "onclick": ("<skinshortcuts>onclick</skinshortcuts>", "write the <onclick> elements directly"),
+    "visibility": (
+        "<skinshortcuts>visibility</skinshortcuts>", "write the <visible> condition directly"
+    ),
+}
+
+
+def _marker_kind(elem: ET.Element) -> str:
+    """Classify a <skinshortcuts> marker by its _MARKERS key; empty for anything else."""
+    if elem.tag != "skinshortcuts":
+        return ""
+    for attr in ("include", "insert"):
+        if elem.get(attr):
+            return attr
+    text = (elem.text or "").strip()
+    return text if text in ("onclick", "visibility") else ""
+
+
+def _drop_markers(controls: ET.Element | None, kinds: tuple[str, ...]) -> list[tuple[str, str]]:
+    """Drop the listed <skinshortcuts> markers, returning each one's kind and written form."""
+    dropped: list[tuple[str, str]] = []
     for parent in list(controls.iter()) if controls is not None else []:
         for child in list(parent):
-            if child.tag == "skinshortcuts" and child.get("include"):
-                dropped.append(child.get("include") or "")
-                parent.remove(child)
+            kind = _marker_kind(child)
+            if kind not in kinds:
+                continue
+            value = child.get(kind)
+            written = f'<skinshortcuts {kind}="{value}"/>' if value else _MARKERS[kind][0]
+            dropped.append((kind, written))
+            parent.remove(child)
     return dropped
 
 
@@ -442,7 +467,7 @@ class TemplateLoader:
         variables: list[VariableDefinition],
         variable_groups: list[VariableGroupReference],
     ) -> None:
-        """Warn of what a raw template declares but does not build; drop its include markers."""
+        """Warn of what a raw template declares but does not build; drop the markers among it."""
         for tag, declared in (("variables", variables), ("variableGroup", variable_groups)):
             if declared:
                 notify(
@@ -451,17 +476,17 @@ class TemplateLoader:
                     f"templates.xml: <template include=\"{name}\" build=\"true\"> declares "
                     f"<{tag}>, which raw templates do not build; move it to a menu template",
                 )
-        for marker in _drop_include_markers(controls):
+        for kind, marker in _drop_markers(controls, ("include", "insert", "onclick")):
+            label, fix = _MARKERS[kind]
             notify(
                 "Template Error",
-                f"raw template '{name}' has <skinshortcuts include>",
-                f"templates.xml: <template include=\"{name}\" build=\"true\"> uses "
-                f"<skinshortcuts include=\"{marker}\"/>, which raw templates do not "
-                "expand; the marker is left out; use a Kodi <include>",
+                f"raw template '{name}' has {label}",
+                f"templates.xml: <template include=\"{name}\" build=\"true\"> uses {marker}, "
+                f"which raw templates do not build; the marker is left out; {fix}",
             )
 
     def _parse_submenu(self, elem: ET.Element) -> SubmenuTemplate:
-        """Parse a submenu, reporting unbuilt features, dropping duplicates and include markers."""
+        """Parse a submenu, reporting unbuilt features, dropping duplicates and unbuilt markers."""
         include = get_attr(elem, "include")
         level_str = (elem.get("level") or "0").strip()
         try:
@@ -509,12 +534,13 @@ class TemplateLoader:
                     f"templates.xml: {written} uses {token}[...], which submenu templates "
                     f"leave as written; {fix}",
                 )
-        for marker in _drop_include_markers(controls):
+        for kind, marker in _drop_markers(controls, ("include", "onclick", "visibility")):
+            label, fix = _MARKERS[kind]
             notify(
                 "Submenu Template Error",
-                f"'{include}' uses <skinshortcuts include>",
-                f"templates.xml: {written} uses <skinshortcuts include=\"{marker}\"/>, which "
-                "submenu templates do not expand; the marker is left out; use a Kodi <include>",
+                f"'{include}' uses {label}",
+                f"templates.xml: {written} uses {marker}, which submenu templates do not build; "
+                f"the marker is left out; {fix}",
             )
 
         return SubmenuTemplate(
@@ -527,7 +553,7 @@ class TemplateLoader:
         )
 
     def _parse_items_template(self, elem: ET.Element, name: str) -> ItemsDefinition | None:
-        """Parse <template items="X">, reporting and dropping duplicates and suffix=."""
+        """Parse <template items="X">, reporting and dropping duplicates, suffix= and markers."""
         source = get_attr(elem, "source")
         filter_cond = get_attr(elem, "filter")
 
@@ -567,6 +593,14 @@ class TemplateLoader:
                     ref.suffix = ""
 
         controls = elem.find("controls")
+        for kind, marker in _drop_markers(controls, tuple(_MARKERS)):
+            label, fix = _MARKERS[kind]
+            notify(
+                "Items Template Error",
+                f"'{name}' has {label}",
+                f"templates.xml: <template items=\"{name}\"> uses {marker}, which items "
+                f"templates do not build; the marker is left out; {fix}",
+            )
 
         return ItemsDefinition(
             name=name,
