@@ -656,15 +656,10 @@ class TemplateBuilder:
             resolved = self._substitute_property_refs(iterate_expr, item, context).strip()
             suffixes = self._resolve_iterate_suffixes(resolved, item)
 
-            for idx, suffix in enumerate(suffixes, start=1):
-                expanded = copy.deepcopy(child)
-                if expanded.text:
-                    expanded.text = self._apply_iterate_to_text(expanded.text, suffix, idx, as_name)
-                if "condition" in expanded.attrib:
-                    expanded.attrib["condition"] = self._apply_iterate_to_text(
-                        expanded.attrib["condition"], suffix, idx, as_name
-                    )
-                new_children.append(expanded)
+            new_children.extend(
+                self._expand_iterate_slot(child, suffix, idx, as_name)
+                for idx, suffix in enumerate(suffixes, start=1)
+            )
 
         for old in list(var_elem):
             var_elem.remove(old)
@@ -677,6 +672,20 @@ class TemplateBuilder:
         if expr.isdecimal():
             return [f".{i}" if i > 1 else "" for i in range(1, int(expr) + 1)]
         return slot_suffixes(expr, item.properties)
+
+    @classmethod
+    def _expand_iterate_slot(
+        cls, value: ET.Element, suffix: str, index: int, as_name: str
+    ) -> ET.Element:
+        """Expand one iterate slot of a <value>, a copy with its text and condition filled."""
+        expanded = copy.deepcopy(value)
+        if expanded.text:
+            expanded.text = cls._apply_iterate_to_text(expanded.text, suffix, index, as_name)
+        if "condition" in expanded.attrib:
+            expanded.attrib["condition"] = cls._apply_iterate_to_text(
+                expanded.attrib["condition"], suffix, index, as_name
+            )
+        return expanded
 
     @staticmethod
     def _apply_iterate_to_text(text: str, suffix: str, index: int, as_name: str) -> str:
