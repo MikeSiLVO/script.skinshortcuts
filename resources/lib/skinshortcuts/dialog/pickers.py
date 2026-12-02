@@ -128,14 +128,7 @@ def _group_count(
         if isinstance(child, Content):
             if content_resolver is None:
                 return ""
-            start = time.monotonic()
-            resolved = content_resolver(child)
-            _log_slow_resolve(child, len(resolved), start)
-            if child.folder:
-                if resolved or _browse_placeholder_for_content(child):
-                    total += 1
-                continue
-            total += len(resolved)
+            total += _content_row_count(child, content_resolver)
             continue
         if getattr(child, "name", "").startswith(PLACEHOLDER_PREFIX):
             continue
@@ -147,6 +140,16 @@ def _group_count(
             continue
         total += 1
     return str(total)
+
+
+def _content_row_count(content: Content, content_resolver: Callable[[Content], list]) -> int:
+    """Rows a content element adds: one for a folder that shows, else one per item."""
+    start = time.monotonic()
+    resolved = content_resolver(content)
+    _log_slow_resolve(content, len(resolved), start)
+    if content.folder:
+        return 1 if resolved or _browse_placeholder_for_content(content) else 0
+    return len(resolved)
 
 
 def stamp_picker_props(
