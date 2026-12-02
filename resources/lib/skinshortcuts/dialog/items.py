@@ -184,23 +184,7 @@ class ItemsMixin:
         if not isinstance(widget, Widget):
             raise TypeError("Expected Widget instance")
 
-        properties: dict[str, str] = {}
-        if widget.path:
-            properties["widgetPath"] = widget.path
-        if widget.type:
-            properties["widgetType"] = widget.type
-        if widget.target:
-            properties["widgetTarget"] = widget.target
-        if widget.limit:
-            properties["widgetLimit"] = str(widget.limit)
-        if widget.sort_by:
-            properties["widgetSortBy"] = widget.sort_by
-        if widget.sort_order:
-            properties["widgetSortOrder"] = widget.sort_order
-        if widget.source:
-            properties["widgetSource"] = widget.source
-        if widget.label:
-            properties["widgetLabel"] = widget.label
+        properties = {k: v for k, v in widget.item_properties().items() if v}
         if self.property_schema:
             properties = {self.property_schema.declared_name(k): v for k, v in properties.items()}
 
@@ -532,7 +516,7 @@ class ItemsMixin:
         related: Mapping[str, str | None] | None = None,
         apply_suffix: bool = True,
     ) -> None:
-        """Set an item property and related ones in manager and local item, under declared names."""
+        """Set an item property and related ones in manager and item, under declared names."""
         if not self.manager:
             return
 

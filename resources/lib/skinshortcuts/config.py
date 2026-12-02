@@ -209,14 +209,7 @@ class SkinConfig:
             elif base == "widget":
                 widget = self.get_widget(name)
                 if widget:
-                    derived[f"widgetLabel{tail}"] = widget.label
-                    derived[f"widgetPath{tail}"] = widget.path.replace("{menuitem}", item.name)
-                    derived[f"widgetType{tail}"] = widget.type
-                    derived[f"widgetTarget{tail}"] = widget.target
-                    derived[f"widgetSource{tail}"] = widget.source
-                    derived[f"widgetLimit{tail}"] = str(widget.limit or "")
-                    derived[f"widgetSortBy{tail}"] = widget.sort_by
-                    derived[f"widgetSortOrder{tail}"] = widget.sort_order
+                    derived.update(widget.item_properties(item.name, suffix=tail))
 
         return {self.property_schema.declared_name(k): v for k, v in derived.items() if v}
 

@@ -29,6 +29,8 @@ from ..providers.content import scan_playlist_files
 from .pickers import picker_select
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from ..manager import MenuManager
     from ..models.property import PropertySchema
 
@@ -93,9 +95,10 @@ class PropertiesMixin:
             item: MenuItem,
             name: str,
             value: str | None,
-            related: dict[str, str | None] | None = None,
+            related: Mapping[str, str | None] | None = None,
             apply_suffix: bool = True,
-        ) -> None: ...
+        ) -> None:
+            """Set an item property and related ones in manager and item, under declared names."""
 
         def _browse_with_sources(
             self,
@@ -275,23 +278,12 @@ class PropertiesMixin:
         self._refresh_selected_item()
 
     def _set_widget_properties(self, item: MenuItem, prefix: str, widget: Widget) -> None:
-        """Set widget properties on item with auto-populated values."""
+        """Set widget properties on item; a non-custom widget clears the slot's custom widget."""
         self._log(f"Setting widget properties for {prefix}: {widget.name}")
 
         base, suffix = _split_suffix(prefix)
 
-        widget_path = widget.path.replace("{menuitem}", item.name)
-        related: dict[str, str | None] = {
-            f"{base}Label{suffix}": widget.label,
-            f"{base}Path{suffix}": widget_path,
-            f"{base}Type{suffix}": widget.type or "",
-            f"{base}Target{suffix}": widget.target or "",
-            f"{base}Source{suffix}": widget.source or "",
-            f"{base}Limit{suffix}": str(widget.limit or ""),
-            f"{base}SortBy{suffix}": widget.sort_by or "",
-            f"{base}SortOrder{suffix}": widget.sort_order or "",
-        }
-
+        related = widget.item_properties(item.name, base, suffix)
         self._set_item_property(item, prefix, widget.name, related, apply_suffix=False)
 
         if widget.type != "custom" and self.manager is not None:

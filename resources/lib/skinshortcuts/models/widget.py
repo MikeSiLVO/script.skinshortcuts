@@ -46,6 +46,22 @@ class Widget:
             props[f"{prefix}Source"] = self.source
         return props
 
+    def item_properties(
+        self, item_name: str = "", base: str = "widget", suffix: str = ""
+    ) -> dict[str, str]:
+        """Item properties for this widget, empty ones kept; {menuitem} filled when item known."""
+        path = self.path.replace("{menuitem}", item_name) if item_name else self.path
+        return {
+            f"{base}Label{suffix}": self.label,
+            f"{base}Path{suffix}": path,
+            f"{base}Type{suffix}": self.type,
+            f"{base}Target{suffix}": self.target,
+            f"{base}Source{suffix}": self.source,
+            f"{base}Limit{suffix}": str(self.limit or ""),
+            f"{base}SortBy{suffix}": self.sort_by,
+            f"{base}SortOrder{suffix}": self.sort_order,
+        }
+
 
 @dataclass
 class WidgetGroup:
