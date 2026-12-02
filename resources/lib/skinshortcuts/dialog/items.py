@@ -532,32 +532,17 @@ class ItemsMixin:
         related: Mapping[str, str | None] | None = None,
         apply_suffix: bool = True,
     ) -> None:
-        """Set an item property in the manager and on the local item, under its declared name."""
+        """Set an item property and related ones in manager and local item, under declared names."""
         if not self.manager:
             return
 
         schema = self.property_schema
-        prop_name = self._suffixed_name(name) if apply_suffix else name
-        if schema:
-            prop_name = schema.declared_name(prop_name)
-
-        self.manager.set_custom_property(self.menu_id, item.name, prop_name, value)
-        if value:
-            item.properties[prop_name] = value
-        else:
-            if prop_name in item.properties:
+        for prop, prop_value in [(name, value), *(related.items() if related else [])]:
+            prop_name = self._suffixed_name(prop) if apply_suffix else prop
+            if schema:
+                prop_name = schema.declared_name(prop_name)
+            self.manager.set_custom_property(self.menu_id, item.name, prop_name, prop_value)
+            if prop_value:
+                item.properties[prop_name] = prop_value
+            elif prop_name in item.properties:
                 del item.properties[prop_name]
-
-        if related:
-            for rel_name, rel_value in related.items():
-                rel_prop_name = self._suffixed_name(rel_name) if apply_suffix else rel_name
-                if schema:
-                    rel_prop_name = schema.declared_name(rel_prop_name)
-                self.manager.set_custom_property(
-                    self.menu_id, item.name, rel_prop_name, rel_value
-                )
-                if rel_value:
-                    item.properties[rel_prop_name] = rel_value
-                else:
-                    if rel_prop_name in item.properties:
-                        del item.properties[rel_prop_name]
