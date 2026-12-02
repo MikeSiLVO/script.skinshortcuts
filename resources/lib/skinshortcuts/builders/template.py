@@ -259,8 +259,6 @@ class TemplateBuilder:
         context = self._base_context(item, index, main_menu)
         context["menu"] = submenu.name
         context["submenu"] = item.submenu or ""
-        if "submenuVisibility" not in context:
-            context["submenuVisibility"] = item.name
         self._apply_fallbacks(item, context)
         return context
 
@@ -555,7 +553,6 @@ class TemplateBuilder:
         context["idprefix"] = output.id_prefix
         context["id"] = f"{output.id_prefix}{idx}" if output.id_prefix else str(idx)
         context["suffix"] = output.suffix or ""
-        context["submenuVisibility"] = item.name
 
         self._apply_fallbacks(item, context)
 
@@ -1501,6 +1498,8 @@ class TemplateBuilder:
         context["visible"] = item.visible
         context["action"] = item.action
         context["path"] = extract_path_from_action(item.action) if item.action else ""
+        if lookup("submenuVisibility", context) is None:
+            context["submenuVisibility"] = item.name
         return context
 
     def _process_items_element(

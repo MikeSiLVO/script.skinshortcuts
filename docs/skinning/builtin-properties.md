@@ -265,7 +265,7 @@ Templates can define additional properties for output.
 | `idPrefix` | The template's `idPrefix` value |
 | `id` | Computed ID (`{idPrefix}{index}`) |
 | `suffix` | Output suffix (e.g. `.2`), empty when the output has none |
-| `submenuVisibility` | The item's own name, for building a submenu visibility condition |
+| `submenuVisibility` | The item's own name unless the item or its menu defaults set one, for building a submenu visibility condition |
 
 `thumb` is not among them. It is written to the includes as a `<thumb>` element but is not
 exposed to templates.

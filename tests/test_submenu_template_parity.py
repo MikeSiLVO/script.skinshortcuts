@@ -17,7 +17,7 @@ def build(
     monkeypatch: pytest.MonkeyPatch,
     templates: str,
     defaults: dict[str, str] | None = None,
-    **item_fields: str,
+    **item_fields: object,
 ) -> tuple[ET.Element, list[str]]:
     """Build over a mainmenu with one movies item and its submenu; root and notifications."""
     path = tmp_path / "templates.xml"
@@ -148,6 +148,48 @@ def test_level_submenu_context_keeps_the_submenu_name(
   </submenu>
 </templates>""")
     assert "<label>mainmenu/movies</label>" in include_text(root, "skinshortcuts-Sub")
+
+
+@pytest.mark.parametrize(
+    ("properties", "expected"), [({}, "movies"), ({"SubmenuVisibility": "custom"}, "custom")]
+)
+@pytest.mark.parametrize("include", ["skinshortcuts-template-T", "skinshortcuts-Sub"])
+def test_submenu_visibility_is_the_item_name_unless_the_item_sets_one(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    include: str,
+    properties: dict[str, str],
+    expected: str,
+) -> None:
+    """submenuVisibility follows the includes rule in both template kinds, any case."""
+    body = """<controls><control type="list">
+      <label>$PROPERTY[submenuVisibility]</label>
+    </control></controls>"""
+    root, _ = build(
+        tmp_path, monkeypatch, f"""<templates>
+  <submenu include="Sub" level="1">{body}</submenu>
+  <template include="T" menu="mainmenu">{body}</template>
+</templates>""",
+        properties=properties,
+    )
+    assert f"<label>{expected}</label>" in include_text(root, include)
+
+
+def test_items_template_reads_its_item_submenu_visibility(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An inserted items template reads submenuVisibility as its own item's name."""
+    root, _ = build(tmp_path, monkeypatch, """<templates>
+  <template items="rows">
+    <controls>
+      <control type="button"><label>$PROPERTY[submenuVisibility]</label></control>
+    </controls>
+  </template>
+  <submenu include="Sub" level="1">
+    <controls><control type="list"><skinshortcuts insert="rows" /></control></controls>
+  </submenu>
+</templates>""")
+    assert "<label>a</label>" in include_text(root, "skinshortcuts-Sub")
 
 
 def test_parent_and_if_in_values_stay_as_written_and_are_reported(
