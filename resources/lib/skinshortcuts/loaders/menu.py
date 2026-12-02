@@ -316,7 +316,7 @@ def _parse_overrides(root) -> list[Override]:
 
 
 def _parse_icon_overrides(root) -> IconOverrides:
-    """Parse icon overrides from <overrides><icons>; its source is opt-in, not the root <icons>."""
+    """Parse icon overrides from <overrides><icons>, reporting unusable entries or a lone source."""
     overrides_elem = root.find("overrides")
     if overrides_elem is None:
         return IconOverrides()
@@ -327,12 +327,20 @@ def _parse_icon_overrides(root) -> IconOverrides:
 
     source_elem = icons_elem.find("source")
     source = (source_elem.text or "").strip() if source_elem is not None else ""
+    icon_elems = icons_elem.findall("icon")
+    if source and not icon_elems:
+        notify(
+            "Override Error",
+            f"'{source}' has no icons",
+            f"menus.xml: <overrides><icons> has <source>{source}</source> and no <icon> entries; "
+            'source ignored; list each icon as <icon replace="DefaultX.png">file.png</icon>',
+        )
     # an expression carries its own trailing slash, its value is unknown here
     if source and not source.endswith("/") and not source.startswith("$"):
         source += "/"
 
-    explicit: dict[str, str] = {}
-    for icon_elem in icons_elem.findall("icon"):
+    replacements: dict[str, str] = {}
+    for icon_elem in icon_elems:
         replace = get_attr(icon_elem, "replace")
         value = (icon_elem.text or "").strip()
         if not replace:
@@ -346,9 +354,9 @@ def _parse_icon_overrides(root) -> IconOverrides:
                 f"menus.xml: {written} has no path; icon skipped; write the icon path as its text",
             )
         elif "://" in value or value.startswith("/"):
-            explicit[replace] = value
+            replacements[replace] = value
         elif source:
-            explicit[replace] = source + value
+            replacements[replace] = source + value
         else:
             notify(
                 "Override Error",
@@ -357,7 +365,7 @@ def _parse_icon_overrides(root) -> IconOverrides:
                 "<source>; icon skipped; add <source> or use a full path",
             )
 
-    return IconOverrides(source=source, explicit=explicit)
+    return IconOverrides(replacements)
 
 
 def _parse_menu(

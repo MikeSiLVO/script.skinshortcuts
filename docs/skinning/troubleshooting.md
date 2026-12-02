@@ -34,6 +34,7 @@ Enable either, reproduce the problem, then read the log.
 | View Error: '\<name>' lists undefined view '\<id>' | A content rule's `<views>` lists an id no `<view>` defines; that id is skipped | Use a defined view id |
 | Override Error: '\<action>' has no action | An `<action replace="...">` in the `menus.xml` overrides has no text; it is skipped | Write the new action as its text |
 | Override Error: '\<icon>' has no icon / has a relative path | An `<icon>` in `<overrides><icons>` has no path, or a relative path while `<icons>` has no `<source>`; it is skipped | Write the icon path, add `<source>`, or use a full path |
+| Override Error: '\<source>' has no icons | `<overrides><icons>` has a `<source>` and no `<icon>` entries; nothing is replaced | List each icon to replace as `<icon replace="DefaultX.png">file.png</icon>` |
 | View Error: '\<name>' lists no defined view | No id in a content rule's `<views>` is a defined view; the rule is skipped | List the ids of defined views |
 | View Error: '\<name>' library view / plugin view not defined | A content rule's `library` or `plugin` default is not a defined view; a bad `library` skips the rule, a bad `plugin` is ignored | Use a defined view id |
 | Shortcut / Widget / Background Group Error: '\<name>' missing label | A group has a name but no `label`, required unless the group is `flat` | Add `label="..."`, or mark it `flat="true"` |

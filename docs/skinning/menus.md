@@ -830,12 +830,7 @@ Substitute Kodi's generic `Default*.png` icons (e.g., `DefaultFolder.png`, `Defa
 </overrides>
 ```
 
-Resolution:
-
-1. **By name**: a `Default*.png` the script would otherwise use is looked for in `<source>`. Found means the skin's copy is used, so a matching filename in your icons folder is enough and needs no declaration. This works whether the icons are loose on disk or packed into an xbt.
-2. **Explicit overrides**: `<icon replace="X">Y</icon>` names a replacement whose filename differs. The path Y is resolved relative to the source unless it is absolute (starts with `special://` or `/`). With no `<source>` declared, relative Y values are dropped and logged.
-
-Declare `<source>` explicitly. The root `<icons>` picker source is not reused, since a skin's icon picker folder is usually a flat collection rather than a substitution map.
+Each `<icon replace="X">Y</icon>` replaces icon X with Y. A relative Y is resolved against `<source>`; an absolute one (starting with `special://` or `/`) is used as written. With no `<source>`, relative Y values are skipped and reported. The root `<icons>` picker source is not used for this.
 
 ### Switching Icon Sets
 

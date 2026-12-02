@@ -11,7 +11,7 @@ from skinshortcuts.log import Logger
 from skinshortcuts.models.background import Background, BackgroundGroup
 from skinshortcuts.models.menu import Content, IconOverrides
 
-OVERRIDES = IconOverrides(explicit={"DefaultPlaylist.png": "special://skin/playlist.png"})
+OVERRIDES = IconOverrides({"DefaultPlaylist.png": "special://skin/playlist.png"})
 
 
 def playlist(name: str) -> str:

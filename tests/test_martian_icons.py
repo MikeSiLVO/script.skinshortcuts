@@ -11,31 +11,25 @@ ICON_DIR = "special://skin/extras/icons/"
 ICONS = set((SKIN / "icons.txt").read_text(encoding="utf-8").split())
 
 
-def _has(path: str) -> bool:
-    """Whether the skin's extras/icons folder holds this file, per the saved file list."""
-    return path.startswith(ICON_DIR) and path[len(ICON_DIR):] in ICONS
-
-
 @pytest.fixture
-def martian(monkeypatch):
-    import xbmc
-    import xbmcvfs
-    monkeypatch.setattr(xbmcvfs, "exists", _has, raising=False)
-    monkeypatch.setattr(xbmc, "skinHasImage", _has, raising=False)
+def martian():
+    """The icon overrides martian's menus.xml declares."""
     from skinshortcuts.loaders.menu import load_menus
     return load_menus(MENUS).icon_overrides
 
 
 def test_explicit_entries_resolve_against_the_source(martian):
+    """Relative entries resolve against the source folder."""
     assert martian.get("DefaultShortcut.png") == "special://skin/extras/icons/shortcut.png"
     assert martian.get("DefaultMovies.png") == "special://skin/extras/icons/film.png"
     assert martian.get("UnknownUser.png") == "special://skin/extras/icons/actor.png"
 
 
-def test_convention_still_covers_unlisted_defaults(martian):
-    found = sorted(n for n in ICONS if n.startswith("Default") and n.endswith(".png"))
-    for name in found:
-        assert martian.get(name), f"{name} present in the folder but no override"
+def test_every_entry_points_at_an_icon_the_skin_ships(martian):
+    """Each entry lands on a file in the skin's extras/icons folder."""
+    assert len(martian.replacements) == 42
+    for name, path in martian.replacements.items():
+        assert path.startswith(ICON_DIR) and path[len(ICON_DIR):] in ICONS, name
 
 
 def test_names_the_skin_does_not_have_get_nothing(martian):
