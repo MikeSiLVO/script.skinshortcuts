@@ -303,16 +303,7 @@ class TemplateBuilder:
     ) -> ET.Element | None:
         """Process controls from a submenu template, expanding inserts; warns on an unknown one."""
         result = copy.deepcopy(elem)
-
-        if result.text:
-            result.text = self._substitute_submenu_text(result.text, context)
-        if result.tail:
-            result.tail = self._substitute_submenu_text(result.tail, context)
-
-        for attr_name, attr_value in list(result.attrib.items()):
-            if attr_name.startswith("_"):
-                continue
-            result.set(attr_name, self._substitute_submenu_text(attr_value, context))
+        self._substitute_submenu_element(result, context)
         self._handle_include_substitution(result)
 
         insert_attr = result.get("_skinshortcuts_insert")
@@ -335,6 +326,16 @@ class TemplateBuilder:
                 self._append_processed(result, processed)
 
         return result
+
+    def _substitute_submenu_element(self, elem: ET.Element, context: dict[str, str]) -> None:
+        """Substitute a submenu element's text, tail and attribute values, not its children."""
+        if elem.text:
+            elem.text = self._substitute_submenu_text(elem.text, context)
+        if elem.tail:
+            elem.tail = self._substitute_submenu_text(elem.tail, context)
+        for attr_name, attr_value in list(elem.attrib.items()):
+            if not attr_name.startswith("_"):
+                elem.set(attr_name, self._substitute_submenu_text(attr_value, context))
 
     def _substitute_submenu_text(self, text: str, context: dict[str, str]) -> str:
         """Substitute $EXP, $PROPERTY then $MATH in submenu template text."""
