@@ -173,9 +173,6 @@ def test_browse_directory_stamps_path_and_name():
             return self._props.get(name, "")
 
     class _FakeProvider:
-        def set_icon_overrides(self, _o) -> None:
-            pass
-
         def list_directory(self, _path, include_art=False):
             return [
                 BrowseItem("Movies", "library://video/movies/", "i", True),
@@ -191,7 +188,7 @@ def test_browse_directory_stamps_path_and_name():
         captured["listitems"] = listitems
         return 0  # "Use this location" ends the loop
 
-    with patch.object(pickers, "get_browse_provider", return_value=_FakeProvider()), \
+    with patch.object(pickers, "BrowseProvider", return_value=_FakeProvider()), \
          patch.object(pickers.xbmcgui, "ListItem", _FakeListItem), \
          patch.object(pickers, "picker_select", side_effect=fake_select):
         result = picker._browse_directory("library://video/", "Videos")

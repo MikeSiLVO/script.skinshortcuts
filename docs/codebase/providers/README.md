@@ -20,6 +20,6 @@ The sources and targets a skin can use are documented in [skinning/menus.md](../
 
 ## BrowseProvider
 
-- `get_browse_provider` returns a module-level instance. The picker sets the skin's icon overrides on it before each browse.
+- The picker builds one per browse, with the skin's icon overrides.
 - `list_directory` returns `None` when Kodi cannot list the path, an empty list for an empty folder, and `BrowseItem` objects otherwise. Fetching art is opt-in (`include_art`); without art, or when an entry has none, the icon is a default chosen by media type, then entry type, then MIME type.
 - `normalize_image` unwraps Kodi's `image://` form. The content provider and the dialog's file browsing use it too.

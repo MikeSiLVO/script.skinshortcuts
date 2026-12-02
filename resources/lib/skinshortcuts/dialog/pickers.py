@@ -42,7 +42,7 @@ from ..playlists import (
     save_playlist,
     unpack_multipath,
 )
-from ..providers.browse import get_browse_provider
+from ..providers.browse import BrowseProvider
 from ..providers.content import ContentProvider, library_node_type
 
 if TYPE_CHECKING:
@@ -897,13 +897,12 @@ class PickersMixin:
         icon: str = "",
     ) -> tuple[str, str, str] | None:
         """Browse into folders from a path until a file or the "Use this location" row is picked."""
-        browse_provider = get_browse_provider()
-        browse_provider.set_icon_overrides(self._icon_overrides())
+        overrides = self._icon_overrides()
+        browse_provider = BrowseProvider(overrides)
         current_path = path
         current_label = title
         history: list[tuple[str, str, str]] = []
 
-        overrides = self._icon_overrides()
         folder_icon = overrides.get("DefaultFolder.png", "DefaultFolder.png")
         root_icon = icon or folder_icon
         current_icon = root_icon

@@ -42,11 +42,7 @@ class BrowseProvider:
     """Lists directory contents via JSON-RPC."""
 
     def __init__(self, icon_overrides: IconOverrides | None = None) -> None:
-        self._icon_overrides = icon_overrides or {}
-
-    def set_icon_overrides(self, overrides: IconOverrides) -> None:
-        """Set the override map, which the module-level singleton needs after construction."""
-        self._icon_overrides = overrides or {}
+        self._icon_overrides = icon_overrides or IconOverrides()
 
     def list_directory(
         self, path: str, include_art: bool = False
@@ -170,14 +166,3 @@ class BrowseProvider:
             log.error(f"JSON-RPC exception for {method}: {e}")
 
         return None
-
-
-_provider: BrowseProvider | None = None
-
-
-def get_browse_provider() -> BrowseProvider:
-    """Get the module-level browse provider instance."""
-    global _provider
-    if _provider is None:
-        _provider = BrowseProvider()
-    return _provider
