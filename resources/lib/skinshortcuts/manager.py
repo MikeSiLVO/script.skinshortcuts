@@ -460,21 +460,7 @@ class MenuManager:
         """Remove menus that are not in defaults and have no parent reference."""
         default_menu_names = {m.name for m in self.config.default_menus}
 
-        referenced_menus: set[str] = set()
-        for menu in self.working.values():
-            for item in menu.items:
-                referenced_menus.add(submenu_key(menu.name, item.name))
-                for key, value in item.properties.items():
-                    if key.startswith("customWidget") and value:
-                        referenced_menus.add(value)
-
-        # {item}.N subdialog menus ("music.1") sit in neither defaults nor properties
-        for subdialog in self.config.subdialogs:
-            if subdialog.menu and "{item}" in subdialog.menu:
-                for menu in self.working.values():
-                    for item in menu.items:
-                        resolved = subdialog.menu.replace("{item}", item.name)
-                        referenced_menus.add(resolved)
+        referenced_menus = self._referenced_by_items() | self._referenced_by_subdialogs()
 
         orphaned = [
             menu_id for menu_id in self.working
@@ -484,6 +470,27 @@ class MenuManager:
         for menu_id in orphaned:
             log.debug(f"Removing orphaned menu: {menu_id}")
             del self.working[menu_id]
+
+    def _referenced_by_items(self) -> set[str]:
+        """Menus the working items reference: their submenu keys and custom widget menus."""
+        referenced: set[str] = set()
+        for menu in self.working.values():
+            for item in menu.items:
+                referenced.add(submenu_key(menu.name, item.name))
+                for key, value in item.properties.items():
+                    if key.startswith("customWidget") and value:
+                        referenced.add(value)
+        return referenced
+
+    def _referenced_by_subdialogs(self) -> set[str]:
+        """Per-item subdialog menus ("music.1"), named in neither defaults nor properties."""
+        referenced: set[str] = set()
+        for subdialog in self.config.subdialogs:
+            if subdialog.menu and "{item}" in subdialog.menu:
+                for menu in self.working.values():
+                    for item in menu.items:
+                        referenced.add(subdialog.menu.replace("{item}", item.name))
+        return referenced
 
     def _generate_userdata(self) -> UserData:
         """Generate userdata by diffing working copy against defaults; drops orphaned menus."""
