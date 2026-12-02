@@ -315,6 +315,17 @@ class IncludesBuilder:
             for key, value in item.properties.items()
             if key.lower().startswith("customwidget") and value
         }
+        for ref in self._per_item_submenu_refs():
+            resolved = ref.replace("{item}", item.name)
+            if resolved in cw_ids:
+                continue
+            submenu = self._menu_map.get(resolved)
+            if submenu is not None and self._enabled_widgets(submenu):
+                return submenu
+        return None
+
+    def _per_item_submenu_refs(self) -> Iterator[str]:
+        """Menu refs the subdialogs open per item, in order, custom widget refs left out."""
         for sub in self.subdialogs:
             refs = [sub.menu]
             refs.extend(oc.menu for oc in sub.onclose if oc.action == "menu")
@@ -323,13 +334,7 @@ class IncludesBuilder:
                     continue
                 if ref.startswith("{customWidget") or ".customwidget" in ref:
                     continue
-                resolved = ref.replace("{item}", item.name)
-                if resolved in cw_ids:
-                    continue
-                submenu = self._menu_map.get(resolved)
-                if submenu is not None and self._enabled_widgets(submenu):
-                    return submenu
-        return None
+                yield ref
 
     def _submenu_paths_for_item(self, item: MenuItem, parent_menu: Menu) -> dict[str, str]:
         """The item's submenuPath (its first widget), plus submenuPath.N when "all" is opted in."""
