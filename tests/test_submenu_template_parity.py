@@ -17,6 +17,7 @@ def build(
     monkeypatch: pytest.MonkeyPatch,
     templates: str,
     defaults: dict[str, str] | None = None,
+    **item_fields: str,
 ) -> tuple[ET.Element, list[str]]:
     """Build over a mainmenu with one movies item and its submenu; root and notifications."""
     path = tmp_path / "templates.xml"
@@ -29,7 +30,7 @@ def build(
         )
     main = Menu(
         name="mainmenu",
-        items=[MenuItem(name="movies", label="Movies")],
+        items=[MenuItem(name="movies", label="Movies", **item_fields)],
         defaults=MenuDefaults(properties=dict(defaults or {})),
     )
     sub = Menu(name="mainmenu/movies", items=[MenuItem(name="a", label="A")], is_submenu=True)
@@ -117,3 +118,33 @@ def test_property_refs_in_property_and_var_values(
   <template include="T" menu="mainmenu">{body}</template>
 </templates>""")
     assert "<label>x-movies|y-movies</label>" in include_text(root, include)
+
+
+@pytest.mark.parametrize("include", ["skinshortcuts-template-T", "skinshortcuts-Sub"])
+def test_item_context_holds_menu_defaults_label2_and_visible(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, include: str
+) -> None:
+    """The main item's context holds its menu defaults, label2 and visible in both kinds."""
+    body = """<controls><control type="list">
+      <label>[$PROPERTY[d]|$PROPERTY[label2]|$PROPERTY[visible]]</label>
+    </control></controls>"""
+    root, _ = build(
+        tmp_path, monkeypatch, f"""<templates>
+  <submenu include="Sub" level="1">{body}</submenu>
+  <template include="T" menu="mainmenu">{body}</template>
+</templates>""",
+        defaults={"d": "dv"}, label2="L2", visible="Player.HasMedia",
+    )
+    assert "<label>[dv|L2|Player.HasMedia]</label>" in include_text(root, include)
+
+
+def test_level_submenu_context_keeps_the_submenu_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """$PROPERTY[menu] in a level submenu template names the submenu, not the main menu."""
+    root, _ = build(tmp_path, monkeypatch, """<templates>
+  <submenu include="Sub" level="1">
+    <controls><control type="list"><label>$PROPERTY[menu]</label></control></controls>
+  </submenu>
+</templates>""")
+    assert "<label>mainmenu/movies</label>" in include_text(root, "skinshortcuts-Sub")

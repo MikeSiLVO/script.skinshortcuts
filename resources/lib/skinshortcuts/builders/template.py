@@ -208,7 +208,7 @@ class TemplateBuilder:
             if not submenu:
                 continue
 
-            context = self._build_submenu_level_context(item, idx, submenu)
+            context = self._build_submenu_level_context(item, idx, main_menu, submenu)
             self._apply_submenu_transforms(submenu_tpl, context, item)
             self._emit_submenu_controls(submenu_tpl, context, submenu, include_elem, item)
 
@@ -242,17 +242,12 @@ class TemplateBuilder:
         self,
         item: MenuItem,
         index: int,
+        main_menu: Menu,
         submenu: Menu,
     ) -> dict[str, str]:
-        """Build context for a level-based submenu template."""
-        context: dict[str, str] = {**item.properties}
-        context["name"] = item.name
-        context["label"] = item.label
-        context["index"] = str(index)
+        """Build a level-based submenu template's context, the main item over its menu defaults."""
+        context = self._base_context(item, index, main_menu)
         context["menu"] = submenu.name
-        context["icon"] = item.icon
-        context["action"] = item.action
-        context["path"] = extract_path_from_action(item.action) if item.action else ""
         context["submenu"] = item.submenu or ""
         if "submenuVisibility" not in context:
             context["submenuVisibility"] = item.name
