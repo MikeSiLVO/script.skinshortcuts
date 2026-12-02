@@ -66,6 +66,16 @@ def _replace_marker(
         last.tail = (last.tail or "") + tail
 
 
+def _slot_suffixes_in_use(item: MenuItem) -> set[str]:
+    """Slot suffixes the item's properties use, plus the bare one."""
+    suffixes = {""}
+    for prop_name in item.properties:
+        _, dot, slot = prop_name.rpartition(".")
+        if dot and slot.isdigit():
+            suffixes.add(f".{slot}")
+    return suffixes
+
+
 class TemplateBuilder:
     """Builds Kodi includes from v3 templates."""
 
@@ -1001,17 +1011,11 @@ class TemplateBuilder:
         item: MenuItem,
         context: dict[str, str],
     ) -> None:
-        """Apply property fallbacks for missing properties, suffixed conditions included."""
+        """Apply property fallbacks for missing properties, per slot suffix the item uses."""
         if not self.property_schema:
             return
 
-        suffixes_in_use = {""}
-        for prop_name in item.properties:
-            if "." in prop_name:
-                parts = prop_name.rsplit(".", 1)
-                if parts[1].isdigit():
-                    suffixes_in_use.add(f".{parts[1]}")
-
+        suffixes_in_use = _slot_suffixes_in_use(item)
         for prop_name, fallback in self.property_schema.fallbacks.items():
             for suffix in suffixes_in_use:
                 suffixed_prop = f"{prop_name}{suffix}" if suffix else prop_name
