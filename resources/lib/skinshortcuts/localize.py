@@ -32,23 +32,12 @@ def LANGUAGE(string_id: int) -> str:
 
 
 def resolve_label(label: str) -> str:
-    """Resolve $LOCALIZE, $ADDON, $NUMBER or bare string ID; plain text passes through."""
+    """Resolve $LOCALIZE, $ADDON, $NUMBER, info label or string ID; plain text passes through."""
     if not label or not IN_KODI:
         return label
 
     if label.startswith("$ADDON["):
-        match = ADDON_PATTERN.match(label)
-        if match:
-            addon_id = match.group(1)
-            string_id = int(match.group(2))
-            try:
-                addon = xbmcaddon.Addon(addon_id)
-                result = addon.getLocalizedString(string_id)
-                if result:
-                    return result
-            except RuntimeError:
-                pass
-        return label
+        return _addon_string(label) or label
 
     if "$LOCALIZE[" in label:
         return LOCALIZE_PATTERN.sub(lambda m: _kodi_string(m.group(1)) or m.group(0), label)
@@ -69,6 +58,18 @@ def resolve_label(label: str) -> str:
         return result or label
 
     return label
+
+
+def _addon_string(label: str) -> str:
+    """Look up an $ADDON[id number] string; empty if malformed, or add-on or string missing."""
+    match = ADDON_PATTERN.match(label)
+    if not match:
+        return ""
+    string_id = int(match.group(2))
+    try:
+        return xbmcaddon.Addon(match.group(1)).getLocalizedString(string_id)
+    except RuntimeError:
+        return ""
 
 
 def _kodi_string(string_id: str) -> str:
