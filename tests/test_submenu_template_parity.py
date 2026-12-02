@@ -92,3 +92,13 @@ def test_property_inside_an_expression_in_controls(
 </templates>""")
     assert "<visible>[name=movies]</visible>" in include_text(root, "skinshortcuts-template-T")
     assert "<visible>[name=movies]</visible>" in include_text(root, "skinshortcuts-Sub")
+
+
+def test_unknown_insert_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An insert naming no items template is reported in a submenu template, as in menu ones."""
+    _, notified = build(tmp_path, monkeypatch, """<templates>
+  <submenu include="Sub" level="1">
+    <controls><control type="list"><skinshortcuts insert="nope" /></control></controls>
+  </submenu>
+</templates>""")
+    assert notified == ["Items Template Error: 'nope' not defined"]

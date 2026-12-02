@@ -303,7 +303,7 @@ class TemplateBuilder:
         menu: Menu,
         parent_item: MenuItem | None = None,
     ) -> ET.Element | None:
-        """Process controls from a submenu template, expanding each insert into its items."""
+        """Process controls from a submenu template, expanding inserts; warns on an unknown one."""
         result = copy.deepcopy(elem)
 
         if result.text:
@@ -322,10 +322,12 @@ class TemplateBuilder:
             insert_name = insert_attr or result.get("insert", "")
             if insert_name:
                 items_def = self.schema.get_items_template(insert_name)
-                if items_def:
-                    container = ET.Element("_container")
-                    self._expand_submenu_items(items_def, menu, container, context, parent_item)
-                    return container
+                if not items_def:
+                    self._warn_missing_insert(insert_name)
+                    return None
+                container = ET.Element("_container")
+                self._expand_submenu_items(items_def, menu, container, context, parent_item)
+                return container
             return None
 
         for child in list(result):
