@@ -74,29 +74,27 @@ class MathEvaluator:
 
             if self.expr[self.pos : self.pos + 2] == "//":
                 self.pos += 2
-                right = self._parse_unary()
-                if right == 0:
-                    raise ZeroDivisionError("Floor division by zero")
-                left = left // right
+                left = left // self._parse_divisor("Floor division by zero")
             elif self.expr[self.pos] == "*":
                 self.pos += 1
                 left = left * self._parse_unary()
             elif self.expr[self.pos] == "/":
                 self.pos += 1
-                right = self._parse_unary()
-                if right == 0:
-                    raise ZeroDivisionError("Division by zero")
-                left = left / right
+                left = left / self._parse_divisor("Division by zero")
             elif self.expr[self.pos] == "%":
                 self.pos += 1
-                right = self._parse_unary()
-                if right == 0:
-                    raise ZeroDivisionError("Modulo by zero")
-                left = left % right
+                left = left % self._parse_divisor("Modulo by zero")
             else:
                 break
 
         return left
+
+    def _parse_divisor(self, message: str) -> float:
+        """Parse a divisor, raising ZeroDivisionError when it is zero."""
+        right = self._parse_unary()
+        if right == 0:
+            raise ZeroDivisionError(message)
+        return right
 
     def _parse_unary(self) -> float:
         """Parse unary minus."""
