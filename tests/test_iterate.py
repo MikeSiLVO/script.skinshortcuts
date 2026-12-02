@@ -97,7 +97,14 @@ def test_expand_numeric(builder: TemplateBuilder):
     assert [v.text for v in values] == ["1:", "2:.2", "3:.3"]
 
 
-def test_expand_warns_and_strips_when_as_missing(builder: TemplateBuilder):
+def test_expand_reports_and_strips_when_as_missing(
+    builder: TemplateBuilder, monkeypatch: pytest.MonkeyPatch
+):
+    notified: list[str] = []
+    monkeypatch.setattr(
+        "skinshortcuts.builders.template.notify",
+        lambda heading, message, *_: notified.append(f"{heading}: {message}"),
+    )
     item = _item({"widgetPath": "a"})
     src = '<variable name="V"><value iterate="widgetPath">x</value></variable>'
     elem = ET.fromstring(src)
@@ -108,6 +115,7 @@ def test_expand_warns_and_strips_when_as_missing(builder: TemplateBuilder):
     assert values[0].text == "x"
     assert "iterate" not in values[0].attrib
     assert "as" not in values[0].attrib
+    assert notified == ["Template Error: 'widgetPath' iterate has no as attribute"]
 
 
 def test_resolve_suffixes_family_scan_any_case():

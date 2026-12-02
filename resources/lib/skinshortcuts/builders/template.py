@@ -636,7 +636,7 @@ class TemplateBuilder:
         item: MenuItem,
         context: dict[str, str],
     ) -> None:
-        """Expand <value iterate="..." as="..."> into one <value> per slot, suffixing inner refs."""
+        """Expand <value iterate> to a <value> per slot, suffixing inner refs; warns without as."""
         new_children: list[ET.Element] = []
         for child in list(var_elem):
             if child.tag != "value" or "iterate" not in child.attrib:
@@ -646,9 +646,12 @@ class TemplateBuilder:
             iterate_expr = child.attrib.pop("iterate")
             as_name = child.attrib.pop("as", "")
             if not as_name:
-                log.warning(
-                    f"<value iterate='{iterate_expr}'> is missing required 'as' "
-                    "attribute; emitting value without iteration"
+                notify(
+                    "Template Error",
+                    f"'{iterate_expr}' iterate has no as attribute",
+                    f'templates.xml: <value iterate="{iterate_expr}"> has no as attribute; the '
+                    "value is built once, without iterating; name the loop, for example "
+                    f'<value iterate="{iterate_expr}" as="slot">',
                 )
                 new_children.append(child)
                 continue
