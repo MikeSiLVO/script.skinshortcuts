@@ -102,3 +102,18 @@ def test_unknown_insert_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPa
   </submenu>
 </templates>""")
     assert notified == ["Items Template Error: 'nope' not defined"]
+
+
+@pytest.mark.parametrize("include", ["skinshortcuts-template-T", "skinshortcuts-Sub"])
+def test_property_refs_in_property_and_var_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, include: str
+) -> None:
+    """A $PROPERTY inside a property or var value resolves in both template kinds."""
+    body = """<property name="p">x-$PROPERTY[name]</property>
+    <var name="v"><value>y-$PROPERTY[name]</value></var>
+    <controls><control type="list"><label>$PROPERTY[p]|$PROPERTY[v]</label></control></controls>"""
+    root, _ = build(tmp_path, monkeypatch, f"""<templates>
+  <submenu include="Sub" level="1">{body}</submenu>
+  <template include="T" menu="mainmenu">{body}</template>
+</templates>""")
+    assert "<label>x-movies|y-movies</label>" in include_text(root, include)

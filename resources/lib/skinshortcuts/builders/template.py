@@ -281,6 +281,7 @@ class TemplateBuilder:
                 value = prop.value
                 if "$PARENT[" in value and parent_item is not None:
                     value = self._substitute_parent_refs(value, parent_context, parent_item)
+                value = self._substitute_property_refs(value, parent_item, context)
             else:
                 value = ""
             if value:
@@ -288,13 +289,10 @@ class TemplateBuilder:
 
         for var in submenu_tpl.vars:
             for val in var.values:
-                if val.condition:
-                    if self._eval_condition(val.condition, parent_item, context):
-                        context[var.name] = val.value
-                        break
-                else:
-                    context[var.name] = val.value
-                    break
+                if val.condition and not self._eval_condition(val.condition, parent_item, context):
+                    continue
+                context[var.name] = self._substitute_property_refs(val.value, parent_item, context)
+                break
 
     def _process_submenu_controls(
         self,
@@ -854,13 +852,14 @@ class TemplateBuilder:
     def _substitute_property_refs(
         self,
         text: str,
-        item: MenuItem,
+        item: MenuItem | None,
         context: dict[str, str],
     ) -> str:
-        """Substitute $PROPERTY[...] from the context, then the item's own properties."""
+        """Substitute $PROPERTY[...] from resolved properties, then a menu item's own, if any."""
+        own = item.properties if item else {}
 
         def replace_property(match: re.Match) -> str:
-            return lookup(match.group(1), context, item.properties) or ""
+            return lookup(match.group(1), context, own) or ""
 
         return _PROPERTY_PATTERN.sub(replace_property, text)
 
