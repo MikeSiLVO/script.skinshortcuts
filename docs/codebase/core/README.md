@@ -9,7 +9,7 @@ Every RunScript call lands here; `default.py` calls `main`.
 - `main` accepts `key=value` arguments or a single query string, and holds any `prop`/`value` pairs as Home window properties until the action returns ([pass-through](../../skinning/management-dialog.md#window-property-pass-through)).
 - `_dispatch` runs the action named by `type`, `buildxml` when it is absent:
   - `buildxml`: `build_includes`
-  - `manage`: `dialog.show_management_dialog`, then a forced build when the dialog saved
+  - `manage`: `dialog.management.show_management_dialog`, then a forced build when the dialog saved
   - `resetall`, `resetmenus`, `resetviews`: `reset_all`, `reset_menus`, `reset_views`
   - `reset`: `MenuManager.reset_menu`, or `reset_menu_tree` with `submenus=true`
   - `resetsubmenus`: `MenuManager.reset_all_submenus`

@@ -6,7 +6,7 @@ import ast
 import inspect
 import textwrap
 
-from skinshortcuts.dialog import ManagementDialog
+from skinshortcuts.dialog.management import ManagementDialog
 
 
 def _is_stub(func) -> bool:

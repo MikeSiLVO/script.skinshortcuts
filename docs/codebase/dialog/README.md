@@ -4,7 +4,7 @@ The management dialog, opened by `type=manage`, plus the view selection dialogs.
 
 ## Composition
 
-`ManagementDialog` (in `__init__.py`) is a `WindowXMLDialog` built from mixins:
+`ManagementDialog` (in `management.py`) is a `WindowXMLDialog` built from mixins:
 
 ```
 ManagementDialog(SubdialogsMixin, PropertiesMixin, PickersMixin, ItemsMixin, DialogBaseMixin)

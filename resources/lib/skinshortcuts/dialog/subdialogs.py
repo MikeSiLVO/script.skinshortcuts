@@ -82,7 +82,7 @@ class SubdialogsMixin:
         if self.manager:
             self.manager.ensure_working_menu(menu_id)
 
-        from . import ManagementDialog
+        from .management import ManagementDialog
 
         child = ManagementDialog(
             self._dialog_xml,

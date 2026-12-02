@@ -74,12 +74,13 @@ def test_buildxml_with_special_paths(skin: tuple[Path, list[Path]]) -> None:
 def test_manage_with_special_path(
     skin: tuple[Path, list[Path]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The manage action opens the dialog on the skin's shortcuts folder for a special:// path."""
     root, warned = skin
     opened: list[str] = []
-    from skinshortcuts import dialog
+    from skinshortcuts.dialog import management
 
     monkeypatch.setattr(
-        dialog, "show_management_dialog", lambda **k: opened.append(k["shortcuts_path"])
+        management, "show_management_dialog", lambda **k: opened.append(k["shortcuts_path"])
     )
     entry._dispatch({"type": "manage", "path": "special://skin/shortcuts/"})
     assert not warned

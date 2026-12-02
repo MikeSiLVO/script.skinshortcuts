@@ -43,7 +43,8 @@ Paths are relative to `resources/lib/skinshortcuts/`, except `default.py` at the
 | `builders/includes.py` | Menu, submenu and custom widget includes; runs the other builders and writes the file | [builders](builders/README.md) |
 | `builders/template.py` | Includes and variables from templates.xml | [template](builders/template.md) |
 | `builders/views.py` | View locking expressions | [builders](builders/README.md#view-expressions) |
-| `dialog/__init__.py` | Composes `ManagementDialog`; `show_management_dialog`; re-exports the control IDs | [dialog](dialog/README.md#composition) |
+| `dialog/__init__.py` | Package docstring only; imports nothing | [dialog](dialog/README.md#composition) |
+| `dialog/management.py` | Composes `ManagementDialog`; `show_management_dialog` | [dialog](dialog/README.md#composition) |
 | `dialog/base.py` | Dialog setup, list controls, ListItem and window properties, event routing | [dialog](dialog/README.md) |
 | `dialog/items.py` | Item operations, the context menu, property writes | [dialog](dialog/README.md) |
 | `dialog/pickers.py` | Shortcut, widget and background pickers; shared picker helpers | [dialog](dialog/README.md#pickers) |

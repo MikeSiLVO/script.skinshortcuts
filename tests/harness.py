@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 import xbmcgui
 
-import skinshortcuts.dialog as dialog_pkg
-from skinshortcuts.dialog import ManagementDialog
+import skinshortcuts.dialog.management as management
+from skinshortcuts.dialog.management import ManagementDialog
 from skinshortcuts.manager import MenuManager
 
 
@@ -137,7 +137,7 @@ def harness_fixture(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(xbmcgui, "ListItem", FakeListItem)
     monkeypatch.setattr(xbmcgui.WindowXMLDialog, "close", lambda self: None, raising=False)
     monkeypatch.setattr(xbmcgui.Window, "_instances", {})
-    monkeypatch.setattr(dialog_pkg, "ManagementDialog", HarnessDialog)
+    monkeypatch.setattr(management, "ManagementDialog", HarnessDialog)
     monkeypatch.setattr(HarnessDialog, "child_scripts", [])
     monkeypatch.setattr(HarnessDialog, "opened", [])
     return HarnessDialog

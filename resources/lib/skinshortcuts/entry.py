@@ -244,7 +244,7 @@ def manage_menus(menu_id: str = "mainmenu", shortcuts_path: str | None = None) -
     if not shortcuts_path:
         shortcuts_path = get_shortcuts_path()
 
-    from .dialog import show_management_dialog
+    from .dialog.management import show_management_dialog
 
     log.debug(f"Opening management dialog: menu_id={menu_id}, path={shortcuts_path}")
     changes_saved = False
