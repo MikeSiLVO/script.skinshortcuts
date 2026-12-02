@@ -148,3 +148,23 @@ def test_level_submenu_context_keeps_the_submenu_name(
   </submenu>
 </templates>""")
     assert "<label>mainmenu/movies</label>" in include_text(root, "skinshortcuts-Sub")
+
+
+def test_parent_and_if_in_values_stay_as_written_and_are_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """$PARENT and $IF in submenu property and var values stay as written, each reported."""
+    root, notified = build(tmp_path, monkeypatch, """<templates>
+  <submenu include="Sub" level="1">
+    <property name="p">$PARENT[name]</property>
+    <var name="v"><value>$IF[name=movies THEN a ELSE b]</value></var>
+    <controls><control type="list"><label>$PROPERTY[p]|$PROPERTY[v]</label></control></controls>
+  </submenu>
+</templates>""")
+    assert "<label>$PARENT[name]|$IF[name=movies THEN a ELSE b]</label>" in include_text(
+        root, "skinshortcuts-Sub"
+    )
+    assert notified == [
+        "Submenu Template Error: 'Sub' uses $IF",
+        "Submenu Template Error: 'Sub' uses $PARENT",
+    ]

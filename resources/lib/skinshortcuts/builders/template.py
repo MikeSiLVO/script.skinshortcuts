@@ -260,9 +260,7 @@ class TemplateBuilder:
         context: dict[str, str],
         parent_item: MenuItem | None = None,
     ) -> None:
-        """Apply a submenu template's property and var transforms; $PARENT[] reads the main item."""
-        parent_context = dict(context)
-
+        """Apply a submenu template's property and var transforms, resolving $PROPERTY[] inside."""
         resolved_props: set[str] = set()
         for prop in submenu_tpl.properties:
             if prop.name in resolved_props:
@@ -273,10 +271,7 @@ class TemplateBuilder:
             if prop.from_source:
                 value = lookup(prop.from_source, context) or ""
             elif prop.value:
-                value = prop.value
-                if "$PARENT[" in value and parent_item is not None:
-                    value = self._substitute_parent_refs(value, parent_context, parent_item)
-                value = self._substitute_property_refs(value, parent_item, context)
+                value = self._substitute_property_refs(prop.value, parent_item, context)
             else:
                 value = ""
             if value:

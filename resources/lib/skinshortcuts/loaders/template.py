@@ -498,14 +498,16 @@ class TemplateLoader:
 
         controls = elem.find("controls")
         controls = copy.deepcopy(controls) if controls is not None else None
+        values = [p.value for p in properties] + [v.value for var in vars_list for v in var.values]
         text = "" if controls is None else ET.tostring(controls, encoding="unicode")
+        text = "\n".join([text, *values])
         for token, fix in _SUBMENU_TEXT_FIXES.items():
             if f"{token}[" in text:
                 notify(
                     "Submenu Template Error",
                     f"'{include}' uses {token}",
-                    f"templates.xml: {written} uses {token}[...] in its controls, which "
-                    f"submenu templates leave as written; {fix}",
+                    f"templates.xml: {written} uses {token}[...], which submenu templates "
+                    f"leave as written; {fix}",
                 )
         for marker in _drop_include_markers(controls):
             notify(
