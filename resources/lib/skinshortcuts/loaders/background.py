@@ -55,21 +55,8 @@ def load_backgrounds(
 
     root = parse_xml(path, "backgrounds", BackgroundConfigError)
 
-    backgrounds: list[Background] = []
-    groupings: list[BackgroundGroup | Background] = []
-
-    for child in root:
-        if child.tag == "background":
-            bg = _parse_background(child, str(path), overrides)
-            if bg:
-                backgrounds.append(bg)
-                groupings.append(bg)
-        elif child.tag == "group":
-            group = _parse_background_group(child, str(path), overrides)
-            if group:
-                groupings.append(group)
-        elif child.tag == "content":
-            _report_content(child, str(path))
+    groupings = _parse_background_items(root, str(path), overrides)
+    backgrounds = [item for item in groupings if isinstance(item, Background)]
 
     warn_duplicate_names(
         (b.name for b in iter_nested(groupings, Background, BackgroundGroup)),
@@ -82,6 +69,25 @@ def load_backgrounds(
         groupings=groupings,
         overrides=parse_name_overrides(root, "background", path),
     )
+
+
+def _parse_background_items(
+    elem, path: str, icon_overrides: IconOverrides | None, group_name: str = ""
+) -> list[BackgroundGroup | Background]:
+    """Parse the backgrounds and groups under an element in document order, reporting content."""
+    items: list[BackgroundGroup | Background] = []
+    for child in elem:
+        if child.tag == "background":
+            bg = _parse_background(child, path, icon_overrides)
+            if bg:
+                items.append(bg)
+        elif child.tag == "group":
+            nested = _parse_background_group(child, path, icon_overrides)
+            if nested:
+                items.append(nested)
+        elif child.tag == "content":
+            _report_content(child, path, group_name)
+    return items
 
 
 def _parse_background(
@@ -197,19 +203,7 @@ def _parse_background_group(
     condition = get_attr(elem, "condition") or ""
     visible = get_attr(elem, "visible") or ""
     icon = get_attr(elem, "icon") or ""
-    items: list = []
-
-    for child in elem:
-        if child.tag == "background":
-            bg = _parse_background(child, path, icon_overrides)
-            if bg:
-                items.append(bg)
-        elif child.tag == "group":
-            nested = _parse_background_group(child, path, icon_overrides)
-            if nested:
-                items.append(nested)
-        elif child.tag == "content":
-            _report_content(child, path, group_name)
+    items = _parse_background_items(elem, path, icon_overrides, group_name)
 
     return BackgroundGroup(
         name=group_name,

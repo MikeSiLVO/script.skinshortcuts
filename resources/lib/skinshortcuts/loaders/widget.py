@@ -31,23 +31,8 @@ def load_widgets(path: str | Path) -> WidgetConfig:
 
     root = parse_xml(path, "widgets", WidgetConfigError)
 
-    widgets: list[Widget] = []
-    groupings: list[WidgetGroup | Widget | Content] = []
-
-    for child in root:
-        if child.tag == "widget":
-            widget = _parse_widget(child, str(path))
-            if widget:
-                widgets.append(widget)
-                groupings.append(widget)
-        elif child.tag == "group":
-            group = _parse_widget_group(child, str(path))
-            if group:
-                groupings.append(group)
-        elif child.tag == "content":
-            content = parse_content(child, str(path), "Widget Error")
-            if content:
-                groupings.append(content)
+    groupings = _parse_widget_items(root, str(path))
+    widgets = [item for item in groupings if isinstance(item, Widget)]
 
     names = (w.name for w in iter_nested(groupings, Widget, WidgetGroup))
     warn_duplicate_names(names, "widget", str(path))
@@ -57,6 +42,27 @@ def load_widgets(path: str | Path) -> WidgetConfig:
         groupings=groupings,
         overrides=parse_name_overrides(root, "widget", path),
     )
+
+
+def _parse_widget_items(
+    elem, path: str, default_source: str = ""
+) -> list[Widget | WidgetGroup | Content]:
+    """Parse the widgets, groups and content under an element, in document order."""
+    items: list[Widget | WidgetGroup | Content] = []
+    for child in elem:
+        if child.tag == "widget":
+            widget = _parse_widget(child, path, default_source=default_source)
+            if widget:
+                items.append(widget)
+        elif child.tag == "group":
+            nested = _parse_widget_group(child, path, default_source=default_source)
+            if nested:
+                items.append(nested)
+        elif child.tag == "content":
+            content = parse_content(child, path, "Widget Error")
+            if content:
+                items.append(content)
+    return items
 
 
 def _parse_widget(elem, path: str, default_source: str = "") -> Widget | None:
@@ -121,21 +127,7 @@ def _parse_widget_group(elem, path: str, default_source: str = "") -> WidgetGrou
 
     condition = get_attr(elem, "condition") or ""
     source = get_attr(elem, "source") or default_source
-    items: list[Widget | WidgetGroup | Content] = []
-
-    for child in elem:
-        if child.tag == "widget":
-            widget = _parse_widget(child, path, default_source=source)
-            if widget:
-                items.append(widget)
-        elif child.tag == "group":
-            nested = _parse_widget_group(child, path, default_source=source)
-            if nested:
-                items.append(nested)
-        elif child.tag == "content":
-            content = parse_content(child, path, "Widget Error")
-            if content:
-                items.append(content)
+    items = _parse_widget_items(elem, path, source)
 
     visible = get_attr(elem, "visible") or ""
     icon = get_attr(elem, "icon") or ""
