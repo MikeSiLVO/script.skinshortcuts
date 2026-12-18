@@ -43,6 +43,22 @@ def test_or_joined_groups_keep_their_own_property() -> None:
     assert evaluate_condition("[a=1] | [b=2 | 3]", {"b": "3"}) is True
 
 
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "[[widgetArt=Square Poster | DiscArt]]",
+        "[[[widgetArt=Square Poster | DiscArt] | widgetType=system]] + widgetStyle~Extended",
+    ],
+)
+def test_nested_groups_expand_at_any_depth(condition: str) -> None:
+    properties = {"widgetArt": "DiscArt", "widgetStyle": "Extended List"}
+    assert evaluate_condition(condition, properties) is True
+
+
+def test_bracketed_and_list_expands_like_a_bare_one() -> None:
+    assert expand_compact_or("[a=1 + b=2 | 3]") == "[a=1 + b=2 | b=3]"
+
+
 def test_in_term_after_compact_or_is_its_own_term() -> None:
     assert evaluate_condition(MARTIAN, {"widgetPath": "Settings"}) is True
     assert suffix_condition(MARTIAN, ".2") == (

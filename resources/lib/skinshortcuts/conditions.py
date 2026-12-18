@@ -104,7 +104,7 @@ def expand_compact_or(condition: str) -> str:
         prefix = "!" if is_negated else ""
         if _is_wrapped_in_brackets(and_part):
             inner = and_part[1:-1].strip()
-            result_parts.append(f"{prefix}[{_expand_or_segment(inner)}]")
+            result_parts.append(f"{prefix}[{expand_compact_or(inner)}]")
         else:
             result_parts.append(f"{prefix}{_expand_or_segment(and_part)}")
 
