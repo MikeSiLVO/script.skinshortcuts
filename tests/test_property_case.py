@@ -106,6 +106,9 @@ class _Dialog(PropertiesMixin, ItemsMixin):
     def _suffixed_name(self, name):
         return name
 
+    def _get_item_properties(self, item):
+        return dict(item.properties)
+
     def _get_selected_listitem(self):
         return None
 

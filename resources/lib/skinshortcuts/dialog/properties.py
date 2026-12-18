@@ -278,16 +278,32 @@ class PropertiesMixin:
         self._refresh_selected_item()
 
     def _set_widget_properties(self, item: MenuItem, prefix: str, widget: Widget) -> None:
-        """Set widget properties on item; a non-custom widget clears the slot's custom widget."""
+        """Set widget properties; clears option values it rules out and a replaced custom widget."""
         self._log(f"Setting widget properties for {prefix}: {widget.name}")
 
         base, suffix = _split_suffix(prefix)
 
         related = widget.item_properties(item.name, base, suffix)
         self._set_item_property(item, prefix, widget.name, related, apply_suffix=False)
+        self._clear_stale_options(item, suffix)
 
         if widget.type != "custom" and self.manager is not None:
             self.manager.clear_custom_widget(self.menu_id, item.name, suffix)
+
+    def _clear_stale_options(self, item: MenuItem, suffix: str) -> None:
+        """Clear slot option values whose option conditions all fail; values no option has stay."""
+        if not self.property_schema:
+            return
+        item_props = self._get_item_properties(item)
+        for prop in self.property_schema.properties.values():
+            name = f"{prop.name}{suffix}"
+            value = lookup(name, item.properties)
+            offered = [opt for opt in prop.options if opt.value == value]
+            if offered and not any(
+                _condition_matches(opt.condition, item_props, suffix) for opt in offered
+            ):
+                self._log(f"Clearing {name}={value} on item {item.name}, ruled out by the widget")
+                self._set_item_property(item, name, None, apply_suffix=False)
 
     def _clear_widget_properties(self, item: MenuItem, prefix: str) -> None:
         """Clear all widget properties for a prefix."""

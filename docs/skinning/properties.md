@@ -142,6 +142,8 @@ Widgets set via the shortcut picker (which set `widgetPath` but not `widget`) st
 | `condition` | No | Property condition for visibility |
 | `visible` | No | Kodi visibility condition; the option is listed only when it is true |
 
+After a widget pick, a stored value whose options all fail their `condition` for the new widget is cleared, and the [fallback](#fallbacks) applies.
+
 ### `<icon>` Elements
 
 Multiple icons with conditions for dynamic display:

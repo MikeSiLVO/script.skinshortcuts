@@ -24,6 +24,7 @@ class _Recorder(PropertiesMixin):
     def __init__(self):
         self.manager = None
         self.menu_id = "mainmenu"
+        self.property_schema = None
         self.calls: list[tuple[str, str, dict]] = []
 
     def _log(self, msg):
