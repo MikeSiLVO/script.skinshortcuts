@@ -90,7 +90,7 @@ Without `templates.xml`, the script generates basic includes with menu items as 
 ## Template Element
 
 ```xml
-<template include="MainMenu" idPrefix="menu">
+<template include="MainMenu" idPrefix="80">
   <condition>...</condition>
   <property name="style" from="widgetStyle" />
   <var name="aspect">...</var>
@@ -151,7 +151,7 @@ When `suffix=".2"` is specified on an output:
 
 1. **Property reads** are transformed: `from="widgetPath"` → `from="widgetPath.2"`
 2. **Conditions** are transformed: property names get suffixed whether they appear with a value (`condition="widgetType=movies"` → `condition="widgetType.2=movies"`) or as bare presence checks (`condition="widgetPath"` → `condition="widgetPath.2"`)
-3. **The `suffix` built-in property** is set and available in conditions
+3. **The `suffix` built-in property** is set and available in conditions, but not in a template's own [`<condition>`](#conditions)
 
 These names never take the suffix: `name`, `label`, `disabled`, `default`, `menu`, `index`, `id`, `idPrefix`, `suffix`.
 
@@ -248,7 +248,7 @@ Generates one copy of `<controls>` per menu item, with `$PROPERTY[name]` replace
 
 ### Raw Mode
 
-No iteration, outputs controls once:
+Outputs the controls without repeating them per menu item:
 
 ```xml
 <template include="UtilityInclude" build="true">
@@ -262,7 +262,7 @@ Use as `<include content="skinshortcuts-template-UtilityInclude"><param name="id
 
 `$PARAM` is native Kodi include-parameter syntax, not a script feature; the script passes it through untouched. Pass every param from the consuming include: the generated include sets no defaults, and a param left out comes through empty.
 
-Raw mode also supports `<skinshortcuts>visibility</skinshortcuts>` markers. Instead of per-item visibility, the marker generates an OR'd condition across all matching menu items, outputting controls once with combined visibility. This is useful for elements that should be visible when *any* matching item is focused:
+Raw mode also supports `<skinshortcuts>visibility</skinshortcuts>` markers. Instead of per-item visibility, the marker generates an OR'd condition across all matching menu items. This is useful for elements that should be visible when *any* matching item is focused:
 
 ```xml
 <template include="SharedBackground" build="true" menu="mainmenu">
@@ -276,7 +276,7 @@ Raw mode also supports `<skinshortcuts>visibility</skinshortcuts>` markers. Inst
 </template>
 ```
 
-Output (single control, not repeated per item):
+Output:
 
 ```xml
 <control type="image">
@@ -287,9 +287,11 @@ Output (single control, not repeated per item):
 
 If no items match the template's conditions, the visibility is set to `false`.
 
+In these templates `$PROPERTY`, `$EXP`, `$MATH`, `$IF` and `$INCLUDE` are left as written. To use item values, see [Raw Mode with Properties](#raw-mode-with-properties).
+
 ### Raw Mode with Properties
 
-When a `build="true"` template defines properties, vars, or presets, the builder resolves them per menu item and deduplicates the output. Items that resolve to identical controls are grouped into a single control with OR'd visibility. Items that resolve differently get separate controls.
+When a `build="true"` template has a `<property>`, `<var>`, `<preset>`, `<presetGroup>` or `<propertyGroup>`, its controls are output once per distinct result. Items that give identical controls share one copy with OR'd visibility. Items that give different controls get their own. If no items match, no controls are output.
 
 ```xml
 <template include="BackgroundWidget" build="true" menu="mainmenu">
@@ -322,7 +324,7 @@ If 3 items use the global skin string fallback and 1 item has a custom `backgrou
 </control>
 ```
 
-Without properties defined, raw mode outputs controls once with all visibility OR'd (no per-item processing).
+A value that differs on every item, such as a label or path, gives every item its own copy. Read it from the menu container to keep one: `$INFO[Container(9000).ListItem.Property(widgetPath)]`.
 
 Raw templates do not build `<variables>`, `<variableGroup>` references, or `<skinshortcuts>` include, insert or onclick markers. Declare variables and inserts in a menu template, use a Kodi `<include>` for shared controls, and write `<onclick>` elements directly.
 
@@ -436,7 +438,6 @@ XML content output per item:
   <control type="button" id="$PROPERTY[id]">
     <label>$PROPERTY[label]</label>
     <onclick>$PROPERTY[action]</onclick>
-    <visible>$EXP[HasWidget]</visible>
   </control>
 </controls>
 ```
@@ -446,7 +447,7 @@ XML content output per item:
 | Placeholder | Description |
 |-------------|-------------|
 | `$PROPERTY[name]` | Property or var value |
-| `$EXP[name]` | Expression value (expanded in conditions) |
+| `$EXP[name]` | The [expression's](#expressions) condition in brackets, written out as is. In `<visible>` it has to be a Kodi condition; test a property condition such as `widgetPath` with [Conditional Include](#conditional-include) |
 | `$PARAM[name]` | Native Kodi include parameter (raw mode); resolved by Kodi, not the script |
 
 Note: Vars defined with `<var>` are resolved during context building and accessible via `$PROPERTY[name]`.
@@ -594,7 +595,7 @@ Insert content from an include definition:
 </controls>
 ```
 
-The `<skinshortcuts>` element is replaced with the children of the `FocusAnimation` include definition.
+The `<skinshortcuts>` element is replaced with the children of the `FocusAnimation` include definition. If the definition has no children, the element stays in the output.
 
 ### Wrapped Include
 
@@ -984,14 +985,14 @@ The items template looks up `{parent_item.name}.widgets` (e.g., `movies.widgets`
 
 ### Troubleshooting "No Menu Items Matched"
 
-If your template outputs `<description>Automatically generated - no menu items matched this template</description>`, check:
+If your template outputs `<description>Automatically generated - no menu items matched this template (see log)</description>`, check:
 
 1. **Template condition** - If you have `<condition>someProperty</condition>`, ensure menu items have that property set
 2. **Submenu exists** - The submenu `{item}.{source}` must exist (e.g., `movies.widgets` for `source="widgets"`)
 3. **Submenu has items** - Empty submenus produce no output
 4. **Filter too restrictive** - If using `filter="..."`, some items may be excluded
 
-To iterate over all menu items without conditions, omit the `<condition>` element from your items template.
+To build for every menu item that has the submenu, leave `<condition>` out of the regular template.
 
 > **See also:** [When No Item Matches](#when-no-item-matches) for what happens to the template's variables.
 
@@ -1120,7 +1121,7 @@ Each `<presetGroup>` child is one of:
 
 A child with no `condition` always matches and acts as the default. The first child whose condition passes is applied; remaining children are ignored.
 
-Reference a preset group from a template, items template, or output:
+Reference a preset group from a template:
 
 ```xml
 <template include="MainMenu">
@@ -1398,6 +1399,8 @@ Control when a template builds:
 
 Multiple `<condition>` elements are ANDed together. The template only builds for items matching all conditions.
 
+A template `<condition>` reads the properties set on the item. It cannot see built-ins such as `name`, `label` or `suffix`, properties from the menu's `<defaults>`, or fallback values.
+
 ### Condition Syntax
 
 See [Conditions](conditions.md) for full syntax reference.
@@ -1475,9 +1478,18 @@ When `$INCLUDE[...]` appears as text content in an element (e.g., after `$PROPER
     </propertyGroup>
   </propertyGroups>
 
-  <template include="MainMenu" idPrefix="menu">
-    <property name="label" from="label" />
-    <property name="action" from="path" />
+  <includes>
+    <include name="WidgetList">
+      <control type="list" id="9$PROPERTY[id]">
+        <content target="$PROPERTY[target]">$PROPERTY[path]</content>
+        <itemlayout>
+          <include>skinshortcuts-WidgetItem-$PROPERTY[layout]</include>
+        </itemlayout>
+      </control>
+    </include>
+  </includes>
+
+  <template include="MainMenu" idPrefix="80" menu="mainmenu">
     <propertyGroup content="widget" />
 
     <controls>
@@ -1487,13 +1499,7 @@ When `$INCLUDE[...]` appears as text content in an element (e.g., after `$PROPER
         <visible>true</visible>
       </control>
 
-      <control type="list" id="$PROPERTY[id]0">
-        <visible>$EXP[HasWidget]</visible>
-        <content target="$PROPERTY[target]">$PROPERTY[path]</content>
-        <itemlayout>
-          <include>skinshortcuts-WidgetItem-$PROPERTY[layout]</include>
-        </itemlayout>
-      </control>
+      <skinshortcuts include="WidgetList" condition="$EXP[HasWidget]" />
     </controls>
   </template>
 

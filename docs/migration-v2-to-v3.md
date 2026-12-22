@@ -667,7 +667,7 @@ Both produce one `<onright>` per menu item in a single include. The position row
 </expressions>
 ```
 
-Use with `$EXP[HasWidget]` in controls.
+Use as `$EXP[HasWidget]` in template conditions.
 
 #### Presets (Lookup Tables)
 

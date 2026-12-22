@@ -445,6 +445,34 @@ def test_templates_doc_samples(tmp_path: Path, line: int) -> None:
     load_templates(write(tmp_path, "templates.xml", payload))
 
 
+def test_templates_complete_example_builds(tmp_path: Path) -> None:
+    """Each item gets a button running its action; only the one with a widget gets the list."""
+    from skinshortcuts.builders.template import TemplateBuilder
+    from skinshortcuts.loaders.template import load_templates
+    from skinshortcuts.models.menu import Action, Menu, MenuItem
+
+    sample = block_with(TEMPLATES_DOC, '<submenu include="Submenu" level="1">\n    <property')
+    movies = MenuItem(
+        name="movies",
+        label="Movies",
+        actions=[Action(action="ActivateWindow(Videos,videodb://movies/titles/,return)")],
+        properties={"widgetPath": "videodb://recentlyaddedmovies/", "widgetTarget": "videos"},
+    )
+    power = MenuItem(name="power", label="Power", actions=[Action(action="Quit")])
+    schema = load_templates(write(tmp_path, "templates.xml", sample))
+    root = TemplateBuilder(schema, [Menu(name="mainmenu", items=[movies, power])]).build()
+
+    built = root.find("include[@name='skinshortcuts-template-MainMenu']")
+    assert built is not None
+    assert [(c.get("type"), c.get("id")) for c in built] == [
+        ("button", "801"), ("list", "9801"), ("button", "802"),
+    ]
+    assert [e.text for e in built.iter("onclick")] == [movies.action, "Quit"]
+    content = built.find("control/content")
+    assert content is not None
+    assert (content.get("target"), content.text) == ("videos", "videodb://recentlyaddedmovies/")
+
+
 MENUS_TOP = {"menu", "submenu", "groupings", "icons", "overrides", "dialogs",
              "contextmenu", "submenuPath"}
 MENUS_IN_MENU = {"item", "allow", "defaults"}

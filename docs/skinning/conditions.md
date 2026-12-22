@@ -440,14 +440,14 @@ Multiple `<condition>` elements are ANDed together.
 For multi-widget support, templates can define multiple outputs with different suffixes:
 
 ```xml
-<template name="Widgets">
+<template>
   <output include="widget1" idPrefix="8011" />
   <output include="widget2" idPrefix="8021" suffix=".2" />
   ...
 </template>
 ```
 
-The `suffix` built-in property is available in conditions:
+Conditions inside the template can check the `suffix` built-in property. The template's own [`<condition>`](templates.md#conditions) cannot:
 
 ```xml
 <!-- Widget 1 (no suffix) -->
@@ -459,7 +459,7 @@ The `suffix` built-in property is available in conditions:
 <values condition="suffix=.2" top="70" />
 
 <!-- Any widget with a suffix -->
-<option condition="suffix">
+<property name="style" condition="suffix">compact</property>
 ```
 
 Suffixed properties can also be checked directly:
