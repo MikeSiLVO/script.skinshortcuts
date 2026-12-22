@@ -173,6 +173,8 @@ Avoid values that contain a whole-word, uppercase operator keyword (AND, OR, NOT
 
 The same goes for a value with ` IN ` inside it or ` EMPTY` at its end: the comparison is read as a list or empty check instead, so `label=Films IN HD` never matches.
 
+`+` and `|` always split the condition, so a value cannot contain them: `label=Films + TV` never matches. Brackets in a value have to be paired, as in `label=Films [HD]`.
+
 ---
 
 ## Operators
@@ -292,6 +294,17 @@ The property name comes from the most recent full condition, so a list written a
 <option condition="widgetType=movies | widgetStyle=Panel | List">
 ```
 
+A property on its own after a comparison is read as a value too, with or without `!`. Put it first or bracket it:
+
+```xml
+<!-- widgetType is tvshows, or is the text "widgetPath" -->
+<option condition="widgetType=tvshows | widgetPath">
+
+<!-- widgetType is tvshows, or widgetPath is set -->
+<option condition="widgetPath | widgetType=tvshows">
+<option condition="widgetType=tvshows | [widgetPath]">
+```
+
 Each value is an OR term like any other, so AND still binds tighter. Bracket the list to apply an AND to the whole of it:
 
 ```xml
@@ -366,6 +379,13 @@ Negate an entire group:
 ```xml
 <!-- True when widget is neither movies nor tvshows -->
 <option condition="![widgetType=movies | widgetType=tvshows]">
+```
+
+Without the brackets, `!` covers only the first value of a [compact list](#compact-or-syntax):
+
+```xml
+<!-- True when widgetType is not movies, or is tvshows -->
+<option condition="!widgetType=movies | tvshows">
 ```
 
 ---

@@ -473,6 +473,27 @@ def test_templates_complete_example_builds(tmp_path: Path) -> None:
     assert (content.get("target"), content.text) == ("videos", "videodb://recentlyaddedmovies/")
 
 
+def test_templates_doc_output_value(tmp_path: Path) -> None:
+    """The suffix section's limit sample prints each output's own limit, or the default."""
+    from skinshortcuts.builders.template import TemplateBuilder
+    from skinshortcuts.loaders.template import load_templates
+    from skinshortcuts.models.menu import Menu, MenuItem
+
+    sample = block_with(TEMPLATES_DOC, '<property name="limit" from="widgetLimit" />')
+    outputs = '<output include="w1" /><output include="w2" suffix=".2" />'
+    body = f'<templates><template menu="mainmenu">{outputs}{sample}</template></templates>'
+    limits = [{"widgetLimit": "10"}, {"widgetLimit.2": "20"}]
+    items = [MenuItem(name=f"i{n}", label="", properties=p) for n, p in enumerate(limits)]
+    schema = load_templates(write(tmp_path, "templates.xml", body))
+    root = TemplateBuilder(schema, [Menu(name="mainmenu", items=items)]).build()
+
+    built = {
+        name: [p.get("value") for p in root.iterfind(f"include[@name='{name}']//param")]
+        for name in ("skinshortcuts-template-w1", "skinshortcuts-template-w2")
+    }
+    assert list(built.values()) == [["10", "25"], ["25", "20"]]
+
+
 MENUS_TOP = {"menu", "submenu", "groupings", "icons", "overrides", "dialogs",
              "contextmenu", "submenuPath"}
 MENUS_IN_MENU = {"item", "allow", "defaults"}

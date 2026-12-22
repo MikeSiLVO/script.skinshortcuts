@@ -167,6 +167,17 @@ A property the template sets itself, such as one from a `<property>` or `<proper
 
 In the `.2` output, `aspect` is worked out from `widgetArt.2`, and the marker tests that result.
 
+`$PROPERTY[...]` and `$MATH[...]` read names as written, so `$PROPERTY[widgetLimit]` is widget 1's limit in every output. To print the output's own value, read it with `from=` first:
+
+```xml
+<property name="limit" from="widgetLimit" />
+<controls>
+  <include content="WidgetList">
+    <param name="limit" value="$IF[limit THEN $PROPERTY[limit] ELSE 25]" />
+  </include>
+</controls>
+```
+
 ### The `suffix` Built-in Property
 
 Within template controls, you can check the current output's suffix:
@@ -285,7 +296,7 @@ Output:
 </control>
 ```
 
-If no items match the template's conditions, the visibility is set to `false`.
+If no items match the template's conditions, the visibility is set to `false`. Items in a menu with no `container` never match.
 
 In these templates `$PROPERTY`, `$EXP`, `$MATH`, `$IF` and `$INCLUDE` are left as written. To use item values, see [Raw Mode with Properties](#raw-mode-with-properties).
 
@@ -497,6 +508,8 @@ $IF[cond1 THEN val1 ELIF cond2 THEN val2 ELSE val3]
 ```
 
 `THEN`, `ELIF` and `ELSE` must be uppercase, and are reserved inside values: an uppercase `ELSE` in a value, or in a property the value reads, ends the clause there. A clause with no `THEN` is ignored and shows an Expression Error notification.
+
+The first `]` ends the expression, so a bracketed group, `$EXP[...]`, `$INFO[...]` or a property value containing `]` breaks it. Use a [`<var>`](#vars) for those. `$PROPERTY[...]`, `$PARENT[...]` and `$MATH[...]` work inside `$IF[...]`.
 
 **Examples:**
 
