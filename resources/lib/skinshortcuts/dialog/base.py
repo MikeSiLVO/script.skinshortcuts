@@ -140,12 +140,6 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
 
         self.changes_saved = False
 
-    def _suffixed_name(self, name: str) -> str:
-        """Apply the dialog's suffix; slots let one item hold several widgets."""
-        if self.property_suffix:
-            return f"{name}{self.property_suffix}"
-        return name
-
     def _list(self, control_id: int) -> xbmcgui.ControlList:
         """The list control, typed as ControlList since Kodi's getControl returns base Control."""
         return self.getControl(control_id)  # type: ignore[return-value]

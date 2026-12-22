@@ -120,7 +120,6 @@ class ItemsMixin:
         def _load_items(self) -> None: ...
         def _inject_empty_placeholder(self) -> None: ...
         def _update_window_properties(self) -> None: ...
-        def _suffixed_name(self, name: str) -> str: ...
         def _log(self, msg: str) -> None: ...
         def _get_item_properties(self, item: MenuItem) -> dict[str, str]: ...
         def onClick(self, control_id: int) -> None: ...  # noqa: N802
@@ -514,7 +513,6 @@ class ItemsMixin:
         name: str,
         value: str | None,
         related: Mapping[str, str | None] | None = None,
-        apply_suffix: bool = True,
     ) -> None:
         """Set an item property and related ones in manager and item, under declared names."""
         if not self.manager:
@@ -522,9 +520,7 @@ class ItemsMixin:
 
         schema = self.property_schema
         for prop, prop_value in [(name, value), *(related.items() if related else [])]:
-            prop_name = self._suffixed_name(prop) if apply_suffix else prop
-            if schema:
-                prop_name = schema.declared_name(prop_name)
+            prop_name = schema.declared_name(prop) if schema else prop
             self.manager.set_custom_property(self.menu_id, item.name, prop_name, prop_value)
             if prop_value:
                 item.properties[prop_name] = prop_value

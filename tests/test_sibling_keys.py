@@ -30,7 +30,7 @@ class _Recorder(PropertiesMixin):
     def _log(self, msg):
         pass
 
-    def _set_item_property(self, item, name, value, related=None, apply_suffix=True):
+    def _set_item_property(self, item, name, value, related=None):
         self.calls.append((name, value, dict(related or {})))
 
 

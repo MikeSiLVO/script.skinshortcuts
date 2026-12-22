@@ -102,7 +102,6 @@ class PropertiesMixin:
             name: str,
             value: str | None,
             related: Mapping[str, str | None] | None = None,
-            apply_suffix: bool = True,
         ) -> None:
             """Set an item property and related ones in manager and item, under declared names."""
 
@@ -238,7 +237,7 @@ class PropertiesMixin:
         return None if result is False else result
 
     def _prompt_widget_rename(self, item: MenuItem, prop_name: str, widget: Widget) -> None:
-        """Prompt for a custom widget label after a pick, when the button opts in."""
+        """Prompt for a widget label and set it; skips custom widgets and widget dialogs."""
         if widget.type == "custom":
             return
         if (
@@ -261,7 +260,7 @@ class PropertiesMixin:
 
         label_name = _label_property_name(prop_name)
         self._log(f"Renaming {label_name} to '{new_label}' on item {item.name}")
-        self._set_item_property(item, label_name, new_label, apply_suffix=False)
+        self._set_item_property(item, label_name, new_label)
         self._refresh_selected_item()
 
     def _set_widget_properties(self, item: MenuItem, prefix: str, widget: Widget) -> None:
@@ -271,7 +270,7 @@ class PropertiesMixin:
         base, suffix = _split_suffix(prefix)
 
         related = widget.item_properties(item.name, base, suffix)
-        self._set_item_property(item, prefix, widget.name, related, apply_suffix=False)
+        self._set_item_property(item, prefix, widget.name, related)
         self._clear_stale_options(item, suffix)
 
         if widget.type != "custom" and self.manager is not None:
@@ -290,10 +289,10 @@ class PropertiesMixin:
                 _condition_matches(opt.condition, item_props, suffix) for opt in offered
             ):
                 self._log(f"Clearing {name}={value} on item {item.name}, ruled out by the widget")
-                self._set_item_property(item, name, None, apply_suffix=False)
+                self._set_item_property(item, name, None)
 
     def _clear_widget_properties(self, item: MenuItem, prefix: str) -> None:
-        """Clear all widget properties for a prefix."""
+        """Clear all widget properties of a slot, and its custom widget."""
         self._log(f"Clearing widget properties for {prefix}")
 
         base, suffix = _split_suffix(prefix)
@@ -302,7 +301,7 @@ class PropertiesMixin:
             f"{base}{part}{suffix}": None for part in WIDGET_SIBLINGS + WIDGET_EXTRAS
         }
 
-        self._set_item_property(item, prefix, "", related, apply_suffix=False)
+        self._set_item_property(item, prefix, "", related)
 
         if self.manager is not None:
             self.manager.clear_custom_widget(self.menu_id, item.name, suffix)
@@ -359,7 +358,7 @@ class PropertiesMixin:
         return self._pick_playlist(bg.sources, bg.label if bg.sources else "", current_playlist)
 
     def _set_background_properties(self, item: MenuItem, prefix: str, bg) -> None:
-        """Set background properties on item with auto-populated values."""
+        """Set background properties from the background's own label, path and type."""
         self._log(f"Setting background properties for {prefix}: {bg.name}")
 
         base, suffix = _split_suffix(prefix)
@@ -373,7 +372,7 @@ class PropertiesMixin:
             f"{base}Type{suffix}": bg.type_name,
         })
 
-        self._set_item_property(item, prefix, bg.name, related, apply_suffix=False)
+        self._set_item_property(item, prefix, bg.name, related)
 
     def _set_background_properties_custom(
         self,
@@ -407,10 +406,10 @@ class PropertiesMixin:
         if playlist_type:
             related[f"{base}PlaylistType{suffix}"] = playlist_type
 
-        self._set_item_property(item, prefix, value, related, apply_suffix=False)
+        self._set_item_property(item, prefix, value, related)
 
     def _clear_background_properties(self, item: MenuItem, prefix: str) -> None:
-        """Clear all background properties for a prefix."""
+        """Clear all background properties of a slot."""
         self._log(f"Clearing background properties for {prefix}")
 
         base, suffix = _split_suffix(prefix)
@@ -419,7 +418,7 @@ class PropertiesMixin:
             f"{base}{part}{suffix}": None for part in BACKGROUND_SIBLINGS
         }
 
-        self._set_item_property(item, prefix, "", related, apply_suffix=False)
+        self._set_item_property(item, prefix, "", related)
 
     def _pick_playlist(
         self,
@@ -543,10 +542,10 @@ class PropertiesMixin:
         current_value = item.properties.get(prop_name, "")
         if current_value == toggle_value:
             self._log(f"Toggling {prop_name} OFF for item {item.name}")
-            self._set_item_property(item, prop_name, None, apply_suffix=False)
+            self._set_item_property(item, prop_name, None)
         else:
             self._log(f"Toggling {prop_name} ON for item {item.name}")
-            self._set_item_property(item, prop_name, toggle_value, apply_suffix=False)
+            self._set_item_property(item, prop_name, toggle_value)
 
         self._refresh_selected_item()
 
@@ -563,10 +562,10 @@ class PropertiesMixin:
         new_value = keyboard.getText()
         if new_value:
             self._log(f"Setting text property {prop_name}={new_value} on item {item.name}")
-            self._set_item_property(item, prop_name, new_value, apply_suffix=False)
+            self._set_item_property(item, prop_name, new_value)
         else:
             self._log(f"Clearing text property {prop_name} on item {item.name}")
-            self._set_item_property(item, prop_name, None, apply_suffix=False)
+            self._set_item_property(item, prop_name, None)
 
         self._refresh_selected_item()
 
@@ -580,7 +579,7 @@ class PropertiesMixin:
             return
 
         self._log(f"Setting number property {prop_name}={result} on item {item.name}")
-        self._set_item_property(item, prop_name, result, apply_suffix=False)
+        self._set_item_property(item, prop_name, result)
         self._refresh_selected_item()
 
     def _handle_options_property(self, prop, item: MenuItem, button, prop_name: str) -> bool:
@@ -632,11 +631,11 @@ class PropertiesMixin:
 
         if button.show_none and selected == 0:
             self._log(f"Clearing property {prop_name} on item {item.name}")
-            self._set_item_property(item, prop_name, None, apply_suffix=False)
+            self._set_item_property(item, prop_name, None)
         else:
             value = visible_options[selected - offset].value
             self._log(f"Setting property {prop_name}={value} on item {item.name}")
-            self._set_item_property(item, prop_name, value, apply_suffix=False)
+            self._set_item_property(item, prop_name, value)
 
         if self.manager:
             self._log(f"has_changes after property set: {self.manager.has_changes()}")

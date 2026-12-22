@@ -103,6 +103,6 @@ def test_value_kept_while_an_option_offers_it(
 ) -> None:
     monkeypatch.setattr(xbmc, "getCondVisibility", lambda _expr: False)
     dialog, item = _open(tmp_path)
-    dialog._set_item_property(item, "widgetArt", value, apply_suffix=False)
+    dialog._set_item_property(item, "widgetArt", value)
     dialog._set_widget_properties(item, "widget", ALBUMS)
     assert (item.properties.get("widgetArt") == value) is kept

@@ -103,9 +103,6 @@ class _Dialog(PropertiesMixin, ItemsMixin):
     def _log(self, msg):
         pass
 
-    def _suffixed_name(self, name):
-        return name
-
     def _get_item_properties(self, item):
         return dict(item.properties)
 
