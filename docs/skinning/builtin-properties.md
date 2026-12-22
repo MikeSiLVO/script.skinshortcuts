@@ -21,7 +21,7 @@ Properties available on menu items in the generated includes.
 
 Menu items in the generated includes have properties accessible via `ListItem.Property(name)`. These properties come from:
 
-1. Built-in fields (label, icon, action)
+1. Built-in fields (name, action, path)
 2. Widget/background assignments
 3. Custom properties defined in `properties.xml`
 4. Template-generated properties
@@ -43,7 +43,9 @@ Menu items in the generated includes have properties accessible via `ListItem.Pr
 | `visible` | `<visible>` | Visibility condition (output to includes) |
 | `id` | Item position | 1-based position of the item within its menu. Emitted as a `<property name="id">` only for standard `<item>` menus (not control-type menus). The element's `id` attribute is set separately on every item to the same position value (or offset from the menu's `id` attribute for control-type menus). |
 
-Setting a `<property>` on an item using one of these names replaces the built-in value rather than adding a second entry. This also covers `submenuVisibility` and `hasSubmenu`.
+`label`, `label2`, `icon`, `thumb` and `visible` are written as elements of the item, not as properties. Read them with `ListItem.Label`, `ListItem.Label2`, `ListItem.Icon` and `ListItem.Thumb`; `visible` is the item's own visibility. The others are read with `ListItem.Property(name)`.
+
+Setting a `<property>` named `id`, `name`, `menu`, `action`, `path`, `submenuVisibility` or `hasSubmenu` on an item replaces the built-in value rather than adding a second entry.
 
 A `controlType` menu emits no `<property>` entries at all, so `id`, `name`, `menu`, `action`, `path` and `submenuVisibility` are absent there, and `icon` is left out as well. `label`, `label2`, `thumb`, `visible` and the actions are still written.
 
@@ -238,7 +240,7 @@ Templates can define additional properties for output.
 
 ```xml
 <!-- templates.xml -->
-<template include="MainMenu" idPrefix="menu">
+<template include="MainMenu" idPrefix="80">
   <property name="id" from="id" />
   <property name="index" from="index" />
   <property name="focusCondition">Container(9000).HasFocus($PROPERTY[index])</property>

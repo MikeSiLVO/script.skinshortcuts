@@ -584,6 +584,29 @@ def test_properties_doc_samples(tmp_path: Path, line: int) -> None:
     load_properties(write(tmp_path, "properties.xml", payload))
 
 
+@pytest.mark.parametrize("line", sorted(blocks(PROPERTIES_DOC)))
+def test_properties_doc_unconditional_icon_is_last(line: int) -> None:
+    """No option icon follows one that always matches, since the first match wins."""
+    import xml.etree.ElementTree as ET
+
+    body = re.sub(r"<\?xml[^>]*\?>", "", blocks(PROPERTIES_DOC)[line])
+    for option in ET.fromstring(f"<_wrap>{body}</_wrap>").iter("option"):
+        assert all(icon.get("condition") for icon in option.findall("icon")[:-1])
+
+
+GETTING_STARTED_DOC = ROOT / "docs" / "skinning" / "getting-started.md"
+
+
+def test_getting_started_widget(tmp_path: Path) -> None:
+    """The getting started widget loads with the target, icon and path it writes."""
+    from skinshortcuts.loaders.widget import load_widgets
+
+    sample = block_with(GETTING_STARTED_DOC, "<widgets>")
+    widget = load_widgets(write(tmp_path, "widgets.xml", sample)).widgets[0]
+    assert (widget.target, widget.icon) == ("videos", "DefaultRecentlyAddedMovies.png")
+    assert widget.path == "videodb://recentlyaddedmovies/"
+
+
 VIEWS_DOC = ROOT / "docs" / "skinning" / "views.md"
 
 

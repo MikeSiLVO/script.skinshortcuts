@@ -198,11 +198,11 @@ Defines a menu item.
 |---------|----------|---------|-------------|
 | `<label>` | Yes | - | Display text. Supports `$LOCALIZE[id]` |
 | `<label2>` | No | - | Secondary label |
-| `<action>` | Yes | - | Action(s) to execute. Multiple allowed |
+| `<action>` | No | - | Action(s) to execute. Multiple allowed |
 | `<icon>` | No | `DefaultShortcut.png` | Icon path |
 | `<thumb>` | No | - | Thumbnail path |
 | `<visible>` | No | - | Visibility condition for generated output |
-| `<disabled>` | No | - | Set to `true` to gray out item |
+| `<disabled>` | No | - | Set to `true` to leave the item out of the generated includes. The dialog still lists it, as disabled |
 | `<property>` | No | - | Custom property (requires `name` attribute) |
 | `<protect>` | No | - | Protection rule |
 
@@ -521,7 +521,7 @@ For pickers invoked directly via `RunScript`, paired `prop=NAME,value=VALUE` arg
 | `name` | Yes | Unique identifier |
 | `label` | Yes | Display label |
 | `icon` | No | Icon (default: `DefaultShortcut.png`) |
-| `type` | No | Category label shown as secondary text |
+| `type` | No | Category, available on the picker row as `ListItem.Property(type)` |
 | `condition` | No | Property condition |
 | `visible` | No | Hides the shortcut from the picker when this Kodi condition is false |
 | `browse` | No | Target window for browse mode (`videos`, `music`, `pictures`, `programs`) |

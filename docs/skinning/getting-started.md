@@ -198,10 +198,8 @@ To let users assign widgets to menu items:
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <widgets>
-  <widget name="recent-movies" label="$LOCALIZE[20386]" type="movies">
+  <widget name="recent-movies" label="$LOCALIZE[20386]" type="movies" target="videos" icon="DefaultRecentlyAddedMovies.png">
     <path>videodb://recentlyaddedmovies/</path>
-    <target>videos</target>
-    <icon>DefaultRecentlyAddedMovies.png</icon>
   </widget>
 </widgets>
 ```

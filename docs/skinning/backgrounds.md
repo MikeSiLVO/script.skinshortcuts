@@ -130,7 +130,7 @@ A single image file:
 |-----------|----------|-------------|
 | `name` | Yes | Unique identifier |
 | `label` | Yes | Display label |
-| `type` | Yes | `static` |
+| `type` | No | `static`, the default |
 | `condition` | No | Property condition (evaluated against item properties) |
 | `visible` | No | Kodi visibility condition (evaluated at runtime) |
 

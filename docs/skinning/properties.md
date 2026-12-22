@@ -76,8 +76,8 @@ Properties extend menu items beyond built-in fields (label, icon, action). Commo
 <property name="widgetStyle" type="options" requires="widget" templateOnly="false">
   <options>
     <option value="Panel" label="Panel">
-      <icon>panel-icon.png</icon>
       <icon condition="widgetType=movies">movie-panel.png</icon>
+      <icon>panel-icon.png</icon>
     </option>
   </options>
 </property>
@@ -123,8 +123,8 @@ Widgets set via the shortcut picker (which set `widgetPath` but not `widget`) st
 ```xml
 <options>
   <option value="Panel" label="$LOCALIZE[31001]" condition="widgetType=movies">
-    <icon>panel.png</icon>
     <icon condition="widgetArt=Poster">poster-panel.png</icon>
+    <icon>panel.png</icon>
   </option>
   <option value="Wide" label="$LOCALIZE[31002]">
     <icon>wide.png</icon>
@@ -156,7 +156,7 @@ Multiple icons with conditions for dynamic display:
 </option>
 ```
 
-First matching condition wins. Empty condition is default.
+First matching condition wins. An icon with no condition always matches, so put it last.
 
 ---
 
