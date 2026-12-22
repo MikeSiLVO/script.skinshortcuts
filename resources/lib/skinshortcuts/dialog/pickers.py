@@ -297,7 +297,7 @@ class PickersMixin:
             self._refresh_selected_item()
 
     def _apply_shortcut(self, item: MenuItem, shortcut: Shortcut, actions: list[Action]) -> None:
-        """Apply a picked shortcut's label, actions, icon, visibility and submenu to the item."""
+        """Apply a picked shortcut to the item; a submenu sharing its name replaces the item's."""
         if not self.manager:
             return
 
@@ -314,15 +314,10 @@ class PickersMixin:
         self.manager.set_visible(self.menu_id, item.name, shortcut.item_visible)
         item.visible = shortcut.item_visible
 
-        new_submenu: str | None = None
-        if shortcut.name:
-            template = self.manager.config.get_default_menu(shortcut.name)
-            if template and template.is_submenu:
-                new_submenu = shortcut.name
-
-        if new_submenu != item.submenu:
-            self.manager.set_submenu(self.menu_id, item.name, new_submenu)
-            item.submenu = new_submenu
+        template = self.manager.config.get_default_menu(shortcut.name)
+        if template and template.is_submenu and shortcut.name != item.submenu:
+            self.manager.set_submenu(self.menu_id, item.name, shortcut.name)
+            item.submenu = shortcut.name
             self.manager.drop_item_submenu(self.menu_id, item.name)
 
     def _get_shortcut_actions(self, shortcut: Shortcut) -> list[Action] | None:

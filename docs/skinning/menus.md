@@ -148,7 +148,7 @@ Link a submenu to an item:
 
 ### Auto-Link by Shortcut Name
 
-When a user picks a shortcut, if a `<submenu>` shares its `name`, that submenu is attached to the new item automatically. No matching `<item submenu="...">` needs to exist in `<menu>`.
+When a user picks a shortcut, if a `<submenu>` shares its `name`, that submenu is attached to the item automatically, replacing the one it had. Otherwise the item keeps its submenu. No matching `<item submenu="...">` needs to exist in `<menu>`.
 
 ```xml
 <shortcut name="movies" label="$LOCALIZE[342]" icon="DefaultMovies.png">

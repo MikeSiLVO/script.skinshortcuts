@@ -39,20 +39,26 @@ def test_template_submenu_shows_on_open(harness, tmp_path: Path) -> None:
     assert [row.getProperty("hasSubmenu") for row in rows] == ["true", "", "true"]
 
 
-def test_shortcut_without_submenu_clears_the_row(harness, tmp_path: Path) -> None:
-    dialog = _open(tmp_path)
-    pics = Shortcut(name="pics", label="Pics", actions=[Action(action="ActivateWindow(Pictures)")])
-    dialog._pick_shortcut = lambda _groups, _props: pics
-    dialog._choose_shortcut()
-    assert dialog.items[0].submenu is None
-    assert dialog.controls[211].rows[0].getProperty("hasSubmenu") == ""
-
-
 def _add_named_entry(child) -> None:
     """Add an entry in the child dialog and label it."""
     child._add_item()
     entry = child.items[child.controls[211].pos]
     child.manager.set_label(child.menu_id, entry.name, "Pics")
+
+
+@pytest.mark.parametrize("name", ["pics", "", "mainmenu"], ids=["unmatched", "unnamed", "menu"])
+def test_shortcut_without_submenu_keeps_the_edited_one(harness, tmp_path: Path, name: str) -> None:
+    dialog = _open(tmp_path)
+    harness.child_scripts.append(_add_named_entry)
+    dialog._edit_submenu()
+    pics = Shortcut(name=name, label="Pics", actions=[Action(action="ActivateWindow(Pictures)")])
+    dialog._pick_shortcut = lambda _groups, _props: pics
+    dialog._choose_shortcut()
+    assert dialog.items[0].label == "Pics"
+    assert dialog.items[0].submenu == "musicsub"
+    submenu = dialog.manager.working["mainmenu/music"]
+    assert [item.label for item in submenu.items] == ["Artists", "Pics"]
+    assert dialog.controls[211].rows[0].getProperty("hasSubmenu") == "true"
 
 
 def test_first_entry_in_a_new_submenu_marks_the_row(harness, tmp_path: Path) -> None:
