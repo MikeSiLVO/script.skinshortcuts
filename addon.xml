@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.skinshortcuts" name="Skin Shortcuts" version="3.0.7~beta2" provider-name="MikeSiLVO">
+<addon id="script.skinshortcuts" name="Skin Shortcuts" version="3.0.7~beta3" provider-name="MikeSiLVO">
     <requires>
         <import addon="xbmc.python" version="3.0.2"/>
     </requires>
     <extension point="xbmc.python.script" library="default.py"/>
     <extension point="xbmc.addon.metadata">
         <news>
-3.0.7~beta2
-  - BREAKING: icon overrides no longer match by file name; list each icon to replace
-  - Deprecated: {menuitem} in widget paths, use {item} instead; {menuitem} will be removed in a future version
-  - Add: error notifications for markers a template does not build, an unknown insert in a submenu template and a value iterate with no as attribute
-  - Change: submenuVisibility set on an item or its menu defaults is kept in every template
-  - Change: Back in the view dialog returns to the picked row
+3.0.7~beta3
+  - BREAKING: property fallbacks are also set on menu items; check conditions that test for an empty property
+  - Fix: addons content with a games target was still empty
+  - Change: picking a shortcut keeps the item's submenu unless the shortcut has its own
+  - Change: picking a widget clears option values it rules out
+  - Change: hasSubmenu is no longer set when every submenu item is disabled
   - Misc fixes and improvements
 
-3.0.7~beta1
+3.0.7~beta1 and beta2
+  - BREAKING: icon overrides no longer match by file name; list each icon to replace
+  - Deprecated: {menuitem} in widget paths, use {item} instead; {menuitem} will be removed in a future version
   - Add: skinshortcuts-picker covers every screen of the view dialog
   - Add: name, reset, content and default properties on view dialog rows
+  - Add: error notifications for markers a template does not build, an unknown insert in a submenu template and a value iterate with no as attribute
   - Change: content types with fewer than two views are left out of the view dialog
-  - Misc fixes and improvements
+  - Change: submenuVisibility set on an item or its menu defaults is kept in every template
+  - Change: Back in the view dialog returns to the picked row
 
         </news>
         <platform>all</platform>
