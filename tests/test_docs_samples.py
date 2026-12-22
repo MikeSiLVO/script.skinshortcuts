@@ -67,7 +67,7 @@ def test_menus_sample(tmp_path: Path) -> None:
     assert movies.properties["widget"] == "recent-movies"
     assert movies.properties["background"] == "movie-fanart"
     assert movies.icon == "DefaultMovies.png"
-    assert movies.visible == "Library.HasContent(movies)"
+    assert movies.item_visible == "Library.HasContent(movies)"
     assert movies.properties["widgetStyle"] == "Panel"
     assert movies.action == "ActivateWindow(Videos,videodb://movies/)"
 

@@ -270,8 +270,8 @@ class IncludesBuilder:
             if inc.after_onclick:
                 _add_conditional(elem, "include", inc.name, inc.condition)
 
-        if item.visible:
-            ET.SubElement(elem, "visible").text = item.visible
+        if item.item_visible:
+            ET.SubElement(elem, "visible").text = item.item_visible
 
         if not menu.controltype:
             self._add_item_properties(elem, item, idx, menu)
@@ -297,7 +297,7 @@ class IncludesBuilder:
             "label": item.label,
             "label2": item.label2,
             "icon": item.icon,
-            "visible": item.visible,
+            "visible": item.item_visible,
         }
         self._apply_fallbacks(all_properties, {**builtins, **fields})
         all_properties.update(self._submenu_paths_for_item(item, menu))

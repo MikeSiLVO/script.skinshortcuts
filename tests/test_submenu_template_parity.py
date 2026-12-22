@@ -133,7 +133,7 @@ def test_item_context_holds_menu_defaults_label2_and_visible(
   <submenu include="Sub" level="1">{body}</submenu>
   <template include="T" menu="mainmenu">{body}</template>
 </templates>""",
-        defaults={"d": "dv"}, label2="L2", visible="Player.HasMedia",
+        defaults={"d": "dv"}, label2="L2", item_visible="Player.HasMedia",
     )
     assert "<label>[dv|L2|Player.HasMedia]</label>" in include_text(root, include)
 

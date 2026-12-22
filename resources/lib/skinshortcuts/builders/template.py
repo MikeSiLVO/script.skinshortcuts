@@ -1488,7 +1488,7 @@ class TemplateBuilder:
         context["label"] = item.label
         context["label2"] = item.label2
         context["icon"] = item.icon
-        context["visible"] = item.visible
+        context["visible"] = item.item_visible
         context["action"] = item.action
         context["path"] = extract_path_from_action(item.action) if item.action else ""
         if lookup("submenuVisibility", context) is None:

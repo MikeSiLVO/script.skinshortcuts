@@ -43,7 +43,7 @@ def _setup_skin(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def _apply_shortcut_to_item(manager: MenuManager, menu_id: str, item_name: str, shortcut) -> None:
-    """Apply a shortcut to an item with the manager calls the dialog's shortcut picker makes."""
+    """Apply a shortcut's label, actions, and any icon and visible condition to an item."""
     manager.set_label(menu_id, item_name, shortcut.label)
     manager.set_action(
         menu_id, item_name, shortcut.actions or [Action(action=shortcut.resolved_action())]
@@ -51,7 +51,7 @@ def _apply_shortcut_to_item(manager: MenuManager, menu_id: str, item_name: str, 
     if shortcut.icon:
         manager.set_icon(menu_id, item_name, shortcut.icon)
     if shortcut.item_visible:
-        manager.set_visible(menu_id, item_name, shortcut.item_visible)
+        manager.set_item_visible(menu_id, item_name, shortcut.item_visible)
 
 
 def _build_includes_xml(skin_dir: Path, userdata_path: Path) -> str:

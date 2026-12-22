@@ -174,7 +174,7 @@ class ShortcutGroup:
 
 @dataclass
 class MenuItem:
-    """A single item in a menu."""
+    """A menu item from menus.xml or userdata: its label, actions, properties and conditions."""
 
     name: str
     label: str
@@ -182,7 +182,7 @@ class MenuItem:
     label2: str = ""
     icon: str = "DefaultShortcut.png"
     thumb: str = ""
-    visible: str = ""  # Output to includes.xml (<visible> element)
+    item_visible: str = ""  # Output to includes.xml (<visible> element)
     dialog_visible: str = ""  # Filter in management dialog (visible= attribute)
     disabled: bool = False
     required: bool = False  # If True, item cannot be deleted

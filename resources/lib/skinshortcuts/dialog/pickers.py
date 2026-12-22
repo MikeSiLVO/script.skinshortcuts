@@ -311,8 +311,8 @@ class PickersMixin:
             self.manager.set_icon(self.menu_id, item.name, shortcut.icon)
             item.icon = shortcut.icon
 
-        self.manager.set_visible(self.menu_id, item.name, shortcut.item_visible)
-        item.visible = shortcut.item_visible
+        self.manager.set_item_visible(self.menu_id, item.name, shortcut.item_visible)
+        item.item_visible = shortcut.item_visible
 
         template = self.manager.config.get_default_menu(shortcut.name)
         if template and template.is_submenu and shortcut.name != item.submenu:

@@ -396,9 +396,9 @@ class MenuManager:
         """Set the disabled state for an item."""
         return self._set_item_field(menu_id, item_id, "disabled", disabled)
 
-    def set_visible(self, menu_id: str, item_id: str, visible: str) -> bool:
+    def set_item_visible(self, menu_id: str, item_id: str, item_visible: str) -> bool:
         """Set the runtime visibility condition for an item."""
-        return self._set_item_field(menu_id, item_id, "visible", visible)
+        return self._set_item_field(menu_id, item_id, "item_visible", item_visible)
 
     def set_custom_property(
         self, menu_id: str, item_id: str, prop_name: str, value: str | None
@@ -594,14 +594,14 @@ class MenuManager:
             diff.submenu = working.submenu or ""
             has_changes = True
 
-        if working.visible != default.visible:
-            diff.visible = working.visible
+        if working.item_visible != default.item_visible:
+            diff.item_visible = working.item_visible
             has_changes = True
 
         return diff if has_changes else None
 
     def _item_to_diff(self, item: MenuItem, is_new: bool = False) -> MenuItemDiff:
-        """Convert full item to diff format."""
+        """Convert an item to a diff of its own values, with no skin default to compare."""
         return MenuItemDiff(
             name=item.name,
             label=item.label,
@@ -611,5 +611,5 @@ class MenuManager:
             properties=item.properties.copy() if item.properties else {},
             is_new=is_new,
             submenu=item.submenu,
-            visible=item.visible if item.visible else None,
+            item_visible=item.item_visible if item.item_visible else None,
         )

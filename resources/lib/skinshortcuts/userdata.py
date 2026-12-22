@@ -48,7 +48,7 @@ class MenuItemDiff:
     position: int | None = None  # For reordering
     is_new: bool = False  # True if user-added item
     submenu: str | None = None  # Submenu template reference (picker auto-attach)
-    visible: str | None = None  # Runtime visibility condition (baked from picked shortcut)
+    item_visible: str | None = None  # Runtime visibility condition (copied from picked shortcut)
 
 
 @dataclass
@@ -78,7 +78,7 @@ def _action_to_dict(action: Action) -> dict[str, Any]:
 
 
 def _item_diff_to_dict(item: MenuItemDiff) -> dict[str, Any]:
-    """Convert MenuItemDiff to dict, omitting None/empty values."""
+    """Convert MenuItemDiff to dict, omitting unset fields; an emptied string stays."""
     result: dict[str, Any] = {"name": item.name}
 
     if item.label is not None:
@@ -99,8 +99,8 @@ def _item_diff_to_dict(item: MenuItemDiff) -> dict[str, Any]:
         result["is_new"] = item.is_new
     if item.submenu is not None:
         result["submenu"] = item.submenu
-    if item.visible is not None:
-        result["visible"] = item.visible
+    if item.item_visible is not None:
+        result["visible"] = item.item_visible
 
     return result
 
@@ -151,7 +151,7 @@ class UserData:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> UserData:
-        """Create from dictionary."""
+        """Create from the parsed userdata JSON, popping actions and visible out of its items."""
         menus = {}
         for menu_id, menu_data in data.get("menus", {}).items():
             items = []
@@ -165,7 +165,8 @@ class UserData:
                             actions.append(Action(**act))
                         else:
                             actions.append(Action(action=act))
-                items.append(MenuItemDiff(**item_data, actions=actions))
+                item_visible = item_data.pop("visible", None)
+                items.append(MenuItemDiff(**item_data, actions=actions, item_visible=item_visible))
             removed = menu_data.get("removed", [])
             menus[menu_id] = MenuDiff(items=items, removed=removed)
         views: dict[str, dict[str, str]] = data.get("views", {})
@@ -323,7 +324,7 @@ def _apply_diff(item: MenuItem, diff: MenuItemDiff) -> MenuItem:
         label2=item.label2,
         icon=diff.icon if diff.icon is not None else item.icon,
         thumb=item.thumb,
-        visible=diff.visible if diff.visible is not None else item.visible,
+        item_visible=diff.item_visible if diff.item_visible is not None else item.item_visible,
         disabled=diff.disabled if diff.disabled is not None else item.disabled,
         required=item.required,
         protection=item.protection,
@@ -344,7 +345,7 @@ def _create_item_from_diff(
         label=diff.label or "",
         actions=diff.actions or [Action(action="noop")],
         icon=diff.icon or fallback,
-        visible=diff.visible or "",
+        item_visible=diff.item_visible or "",
         disabled=diff.disabled or False,
         properties=dict(diff.properties),
         submenu=diff.submenu,

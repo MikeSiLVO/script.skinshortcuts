@@ -455,7 +455,7 @@ def _parse_item(
         properties["widgetLabel"] = label
 
     visible_parts = [v.text.strip() for v in elem.findall("visible") if v.text]
-    visible = " + ".join(visible_parts) if visible_parts else ""
+    item_visible = " + ".join(visible_parts) if visible_parts else ""
 
     widget_attr = get_attr(elem, "widget")
     if widget_attr:
@@ -482,7 +482,7 @@ def _parse_item(
         label2=get_text(elem, "label2"),
         icon=get_text(elem, "icon") or overrides.get("DefaultShortcut.png", "DefaultShortcut.png"),
         thumb=get_text(elem, "thumb"),
-        visible=visible,
+        item_visible=item_visible,
         dialog_visible=dialog_visible,
         disabled=get_text(elem, "disabled", "false").lower() == "true",
         required=get_bool(elem, "required"),
