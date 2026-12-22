@@ -1049,7 +1049,7 @@ class TemplateBuilder:
         return self._eval_condition(condition, item, context)
 
     def _has_required_submenus(self, template: Template, item: MenuItem) -> bool:
-        """Whether an insertion's submenu has items; a template needing none counts as yes."""
+        """True when any insert's submenu has enabled items, or the template has no insert."""
         if template.controls is None:
             return True
 
@@ -1066,7 +1066,7 @@ class TemplateBuilder:
             submenu_id = f"{item.name}.{source}"
             submenu = self._menu_map.get(submenu_id)
 
-            if submenu and submenu.items:
+            if submenu and submenu.has_enabled_items():
                 return True
 
         return False

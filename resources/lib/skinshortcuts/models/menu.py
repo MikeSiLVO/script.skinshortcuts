@@ -257,6 +257,10 @@ class Menu:
     standalone: bool = True  # <submenu>: emit skinshortcuts-{name} per-template include
     submenu_path: str = ""  # submenuPath="all": also emit numbered submenuPath.N on the parent
 
+    def has_enabled_items(self) -> bool:
+        """Whether any item is enabled; a build leaves the disabled ones out."""
+        return any(not item.disabled for item in self.items)
+
     def get_item(self, item_name: str) -> MenuItem | None:
         """Get item by name."""
         for item in self.items:

@@ -289,7 +289,7 @@ class IncludesBuilder:
         }
 
         submenu = self._menu_map.get(submenu_key(menu.name, item.name))
-        if submenu and submenu.items:
+        if submenu and submenu.has_enabled_items():
             builtins["hasSubmenu"] = "True"
 
         all_properties = with_defaults(menu.defaults.properties, item.properties)

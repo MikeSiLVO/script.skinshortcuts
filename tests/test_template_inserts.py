@@ -26,7 +26,7 @@ TEMPLATES = """<templates>
 
 
 def build(
-    tmp_path: Path, inserts: str, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, inserts: str, monkeypatch: pytest.MonkeyPatch, disabled: bool = False
 ) -> tuple[list[str], list[str]]:
     """Items that built a group in the Row include, and the notifications fired."""
     path = tmp_path / "templates.xml"
@@ -39,7 +39,8 @@ def build(
         name="mainmenu",
         items=[MenuItem(name="movies", label="Movies"), MenuItem(name="music", label="Music")],
     )
-    widgets = Menu(name="movies.widgets", items=[MenuItem(name="w1", label="Recent")])
+    widget = MenuItem(name="w1", label="Recent", disabled=disabled)
+    widgets = Menu(name="movies.widgets", items=[widget])
     root = TemplateBuilder(load_templates(path), [main, widgets]).build()
     include = root.find("include[@name='skinshortcuts-template-Row']")
     assert include is not None
@@ -59,6 +60,13 @@ def test_item_with_every_insert_empty_builds_nothing(
 ) -> None:
     built, _ = build(tmp_path, "<skinshortcuts insert='widgets' />", monkeypatch)
     assert built == ["movies"]
+
+
+def test_insert_with_every_submenu_item_disabled_counts_as_empty(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built, _ = build(tmp_path, "<skinshortcuts insert='widgets' />", monkeypatch, disabled=True)
+    assert built == []
 
 
 def test_mistyped_insert_beside_a_filled_one_is_notified(

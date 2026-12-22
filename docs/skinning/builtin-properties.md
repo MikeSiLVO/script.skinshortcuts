@@ -178,7 +178,7 @@ Available when items have linked submenus.
 
 | Property | Description |
 |----------|-------------|
-| `hasSubmenu` | `True` if item has a submenu |
+| `hasSubmenu` | `True` if item has a submenu with at least one enabled item |
 | `submenuVisibility` | The item's own name (used to build a submenu visibility condition matching this item) |
 | `parent` | Name of the parent menu item (set on items in the combined `skinshortcuts-{menu}-submenu` include) |
 

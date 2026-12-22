@@ -29,6 +29,25 @@ def test_menu_with_enabled_items_has_children() -> None:
     assert found is not None and len(found) == 1
 
 
+@pytest.mark.parametrize(
+    ("submenu", "expected"),
+    [
+        ([item("recent"), item("genres", disabled=True)], "True"),
+        ([item("recent", disabled=True)], None),
+        ([], None),
+    ],
+    ids=["one-enabled", "all-disabled", "empty"],
+)
+def test_has_submenu_counts_enabled_items(submenu: list[MenuItem], expected: str | None) -> None:
+    menus = [
+        Menu(name="mainmenu", items=[item("movies")]),
+        Menu(name="mainmenu/movies", items=submenu, is_submenu=True),
+    ]
+    found = include(menus, "skinshortcuts-mainmenu")
+    assert found is not None
+    assert found.findtext("item/property[@name='hasSubmenu']") == expected
+
+
 @pytest.mark.xfail(
     strict=True, reason="include missing or empty when its menu has no enabled items"
 )

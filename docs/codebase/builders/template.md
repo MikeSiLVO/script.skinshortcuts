@@ -17,7 +17,7 @@
 `_build_template_into` runs once per output:
 
 - It walks every menu, or only the one named by `menu`, and every enabled item in it.
-- It skips items that fail the template's conditions, after `$EXP` expansion and the output's suffix. When the controls hold `<skinshortcuts insert>` markers, it also skips items for which none of the inserted submenus has items (`_has_required_submenus`).
+- It skips items that fail the template's conditions, after `$EXP` expansion and the output's suffix. When the controls hold `<skinshortcuts insert>` markers, it also skips items for which none of the inserted submenus has enabled items (`_has_required_submenus`).
 - For each remaining item it builds the item context, processes a copy of the controls against it, and builds the template's variables and variableGroups into the shared variable map.
 
 ## The item context
