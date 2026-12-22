@@ -77,6 +77,26 @@ def slot_suffixes(name: str, properties: Mapping[str, str]) -> list[str]:
     return [slots[number] for number in sorted(slots)]
 
 
+def used_suffixes(properties: Mapping[str, str]) -> list[str]:
+    """Suffixes of the slots any property uses, by slot, after the bare one."""
+    slots = set()
+    for name in properties:
+        _, dot, slot = name.rpartition(".")
+        if dot and slot.isdecimal():
+            slots.add(slot)
+    return ["", *(f".{slot}" for slot in sorted(slots, key=int))]
+
+
+def requires_met(name: str, properties: Mapping[str, str]) -> bool:
+    """True when nothing is required or the property is set, a widget or background by path too."""
+    if not name or lookup(name, properties):
+        return True
+    base, dot, slot = name.partition(".")
+    if base.lower() not in ("widget", "background"):
+        return False
+    return bool(lookup(f"{base}Path{dot}{slot}", properties))
+
+
 def _normalize_keywords(condition: str) -> str:
     """Normalize keyword operators (AND, OR, NOT, EQUALS, CONTAINS) to their symbols."""
     for pattern, replacement in _KEYWORD_REPLACEMENTS:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from ..conditions import lookup
+from ..conditions import evaluate_condition, lookup, suffix_condition, suffix_property
 from .override import Override
 
 
@@ -69,6 +69,14 @@ class PropertyFallback:
     property_name: str
     rules: list[FallbackRule] = field(default_factory=list)
 
+    def resolve(self, properties: dict[str, str], suffix: str = "") -> str | None:
+        """Resolve to the first rule whose condition holds in the slot; None when none does."""
+        for rule in self.rules:
+            condition = suffix_condition(rule.condition, suffix)
+            if not condition or evaluate_condition(condition, properties):
+                return rule.value
+        return None
+
 
 @dataclass
 class PropertySchema:
@@ -88,6 +96,15 @@ class PropertySchema:
         base, dot, slot = name.partition(".")
         prop = self.get_property(base)
         return f"{prop.name}{dot}{slot}" if prop else name
+
+    def required_name(self, name: str) -> str:
+        """The property a name requires, in its slot when only the base is declared, or empty."""
+        prop = self.get_property(name)
+        if prop:
+            return prop.requires
+        base, dot, slot = name.partition(".")
+        prop = self.get_property(base)
+        return suffix_property(prop.requires, f"{dot}{slot}") if prop else ""
 
     def get_property_for_button(
         self, button_id: int

@@ -6,7 +6,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ..conditions import lookup, slot_suffixes, with_defaults
+from ..conditions import (
+    lookup,
+    requires_met,
+    slot_suffixes,
+    suffix_property,
+    used_suffixes,
+    with_defaults,
+)
 from ..constants import extract_path_from_action
 from ..models.menu import submenu_key
 
@@ -271,7 +278,7 @@ class IncludesBuilder:
         return elem
 
     def _add_item_properties(self, elem: ET.Element, item: MenuItem, idx: int, menu: Menu) -> None:
-        """Add the built-ins, the item's properties over the menu defaults, then submenuPath."""
+        """Add the built-ins, the item's properties over menu defaults, fallbacks, submenuPath."""
         builtins = {
             "id": f"$NUMBER[{idx}]",
             "name": item.name,
@@ -286,6 +293,13 @@ class IncludesBuilder:
             builtins["hasSubmenu"] = "True"
 
         all_properties = with_defaults(menu.defaults.properties, item.properties)
+        fields = {
+            "label": item.label,
+            "label2": item.label2,
+            "icon": item.icon,
+            "visible": item.visible,
+        }
+        self._apply_fallbacks(all_properties, {**builtins, **fields})
         all_properties.update(self._submenu_paths_for_item(item, menu))
 
         # a skin value of the same name replaces the built-in, in the built-in's slot
@@ -298,6 +312,22 @@ class IncludesBuilder:
             if self._is_template_only(key):
                 continue
             self._add_property(elem, key, value)
+
+    def _apply_fallbacks(self, properties: dict[str, str], builtins: dict[str, str]) -> None:
+        """Apply fallbacks to unset properties in each slot used, where their requires is met."""
+        if not self.property_schema:
+            return
+        suffixes = used_suffixes(properties)
+        for prop_name, fallback in self.property_schema.fallbacks.items():
+            for suffix in suffixes:
+                name = suffix_property(prop_name, suffix)
+                known = {**builtins, **properties}
+                required = self.property_schema.required_name(name)
+                if lookup(name, known) is not None or not requires_met(required, known):
+                    continue
+                value = fallback.resolve(known, suffix)
+                if value:
+                    properties[self.property_schema.declared_name(name)] = value
 
     @staticmethod
     def _enabled_widgets(submenu: Menu) -> list[MenuItem]:

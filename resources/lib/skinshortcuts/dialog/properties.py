@@ -17,7 +17,13 @@ except ImportError:
     IN_KODI = False
 
 
-from ..conditions import check_visible, evaluate_condition, lookup, suffix_condition
+from ..conditions import (
+    check_visible,
+    evaluate_condition,
+    lookup,
+    requires_met,
+    suffix_condition,
+)
 from ..constants import BACKGROUND_SIBLINGS, WIDGET_EXTRAS, WIDGET_SIBLINGS, WIDGETS_FILE
 from ..loaders.widget import load_widgets
 from ..localize import LANGUAGE, resolve_label
@@ -127,25 +133,6 @@ class PropertiesMixin:
         ) -> Background | None | Literal[False]:
             """Pick a background from groupings. False when the user picks "None"."""
 
-    def _requires_met(self, item: MenuItem, requires_name: str) -> bool:
-        """Whether a required property is set; a widget or background also counts by its path."""
-        if item.properties.get(requires_name, ""):
-            return True
-
-        base_name = requires_name.split(".")[0] if "." in requires_name else requires_name
-        suffix = "." + requires_name.split(".", 1)[1] if "." in requires_name else ""
-
-        if base_name == "widget":
-            path_name = f"widgetPath{suffix}"
-            if item.properties.get(path_name, ""):
-                return True
-        elif base_name == "background":
-            path_name = f"backgroundPath{suffix}"
-            if item.properties.get(path_name, ""):
-                return True
-
-        return False
-
     def _handle_property_button(self, button_id: int) -> bool:
         """Handle a property button click by the type the button or its property declares."""
         if not self.property_schema or not self.manager:
@@ -162,7 +149,7 @@ class PropertiesMixin:
         suffix = self.property_suffix if button.suffix else ""
         requires = button.requires or (prop.requires if prop else "")
         requires_name = f"{requires}{suffix}" if requires else ""
-        if requires_name and not self._requires_met(item, requires_name):
+        if not requires_met(requires_name, item.properties):
             xbmcgui.Dialog().notification(
                 LANGUAGE(32183),
                 LANGUAGE(32184) % requires_name,

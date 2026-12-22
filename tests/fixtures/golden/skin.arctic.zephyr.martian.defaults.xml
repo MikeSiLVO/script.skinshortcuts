@@ -14,6 +14,8 @@
 			<property name="path">videodb://movies/titles/</property>
 			<property name="submenuVisibility">movies</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="2">
 			<label>20343</label>
@@ -28,6 +30,8 @@
 			<property name="path">videodb://tvshows/titles/</property>
 			<property name="submenuVisibility">tvshows</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="3">
 			<label>2</label>
@@ -41,6 +45,8 @@
 			<property name="path">library://music/</property>
 			<property name="submenuVisibility">music</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="4">
 			<label>31103</label>
@@ -55,6 +61,8 @@
 			<property name="path">ActivateWindow(Tvchannels)</property>
 			<property name="submenuVisibility">livetv</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="5">
 			<label>3</label>
@@ -69,6 +77,8 @@
 			<property name="path">library://video/</property>
 			<property name="submenuVisibility">videos</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="6">
 			<label>10004</label>
@@ -82,6 +92,8 @@
 			<property name="path">ActivateWindow(Settings)</property>
 			<property name="submenuVisibility">settings</property>
 			<property name="hasSubmenu">True</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="7">
 			<label>33060</label>
@@ -94,6 +106,8 @@
 			<property name="action">ActivateWindow(shutdownmenu)</property>
 			<property name="path">ActivateWindow(shutdownmenu)</property>
 			<property name="submenuVisibility">power</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 	</include>
 	<include name="skinshortcuts-mainmenu-submenu">
@@ -108,6 +122,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://recentlyaddedmovies/,return)</property>
 			<property name="path">videodb://recentlyaddedmovies/</property>
 			<property name="submenuVisibility">recently-added</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -122,6 +138,8 @@
 			<property name="action">ActivateWindow(Videos,special://skin/extras/playlists/InProgressMovies.xsp,return)</property>
 			<property name="path">special://skin/extras/playlists/InProgressMovies.xsp</property>
 			<property name="submenuVisibility">in-progress</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -136,6 +154,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://movies/sets/,return)</property>
 			<property name="path">videodb://movies/sets/</property>
 			<property name="submenuVisibility">sets</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -150,6 +170,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://movies/titles/,return)</property>
 			<property name="path">videodb://movies/titles/</property>
 			<property name="submenuVisibility">titles</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -164,6 +186,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://movies/genres/,return)</property>
 			<property name="path">videodb://movies/genres/</property>
 			<property name="submenuVisibility">genres</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -178,6 +202,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://movies/years/,return)</property>
 			<property name="path">videodb://movies/years/</property>
 			<property name="submenuVisibility">years</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -192,6 +218,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://movies/actors/,return)</property>
 			<property name="path">videodb://movies/actors/</property>
 			<property name="submenuVisibility">actors</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -206,6 +234,8 @@
 			<property name="action">ActivateWindow(Videos,Files,return)</property>
 			<property name="path">Files</property>
 			<property name="submenuVisibility">files</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -220,6 +250,8 @@
 			<property name="action">ActivateWindow(Videos,Addons,return)</property>
 			<property name="path">Addons</property>
 			<property name="submenuVisibility">video-addons</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -234,6 +266,8 @@
 			<property name="action">UpdateLibrary(video)</property>
 			<property name="path">UpdateLibrary(video)</property>
 			<property name="submenuVisibility">update-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">movies</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),movies)</visible>
 		</item>
@@ -248,6 +282,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://recentlyaddedepisodes/,return)</property>
 			<property name="path">videodb://recentlyaddedepisodes/</property>
 			<property name="submenuVisibility">recently-added</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -262,6 +298,8 @@
 			<property name="action">ActivateWindow(Videos,special://skin/extras/playlists/InProgressTvShows.xsp,return)</property>
 			<property name="path">special://skin/extras/playlists/InProgressTvShows.xsp</property>
 			<property name="submenuVisibility">in-progress</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -276,6 +314,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://tvshows/titles/,return)</property>
 			<property name="path">videodb://tvshows/titles/</property>
 			<property name="submenuVisibility">titles</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -290,6 +330,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://tvshows/genres/,return)</property>
 			<property name="path">videodb://tvshows/genres/</property>
 			<property name="submenuVisibility">genres</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -304,6 +346,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://tvshows/years/,return)</property>
 			<property name="path">videodb://tvshows/years/</property>
 			<property name="submenuVisibility">years</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -318,6 +362,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://tvshows/actors/,return)</property>
 			<property name="path">videodb://tvshows/actors/</property>
 			<property name="submenuVisibility">actors</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -332,6 +378,8 @@
 			<property name="action">ActivateWindow(Videos,Files,return)</property>
 			<property name="path">Files</property>
 			<property name="submenuVisibility">files</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -346,6 +394,8 @@
 			<property name="action">ActivateWindow(Videos,Addons,return)</property>
 			<property name="path">Addons</property>
 			<property name="submenuVisibility">video-addons</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -360,6 +410,8 @@
 			<property name="action">UpdateLibrary(video)</property>
 			<property name="path">UpdateLibrary(video)</property>
 			<property name="submenuVisibility">update-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">tvshows</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),tvshows)</visible>
 		</item>
@@ -374,6 +426,8 @@
 			<property name="action">ActivateWindow(Music,musicdb://recentlyaddedalbums/,return)</property>
 			<property name="path">musicdb://recentlyaddedalbums/</property>
 			<property name="submenuVisibility">recently-added</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -388,6 +442,8 @@
 			<property name="action">ActivateWindow(Music,musicdb://recentlyplayedalbums/,return)</property>
 			<property name="path">musicdb://recentlyplayedalbums/</property>
 			<property name="submenuVisibility">recently-played</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -402,6 +458,8 @@
 			<property name="action">ActivateWindow(Music,Files,return)</property>
 			<property name="path">Files</property>
 			<property name="submenuVisibility">files</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -416,6 +474,8 @@
 			<property name="action">ActivateWindow(Music)</property>
 			<property name="path">ActivateWindow(Music)</property>
 			<property name="submenuVisibility">music-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -430,6 +490,8 @@
 			<property name="action">ActivateWindow(Music,Addons,return)</property>
 			<property name="path">Addons</property>
 			<property name="submenuVisibility">music-addons</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -444,6 +506,8 @@
 			<property name="action">UpdateLibrary(music)</property>
 			<property name="path">UpdateLibrary(music)</property>
 			<property name="submenuVisibility">update-libary</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -458,6 +522,8 @@
 			<property name="action">CleanLibrary(music)</property>
 			<property name="path">CleanLibrary(music)</property>
 			<property name="submenuVisibility">clean-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">music</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),music)</visible>
 		</item>
@@ -472,6 +538,8 @@
 			<property name="action">ActivateWindow(TVGuide)</property>
 			<property name="path">ActivateWindow(TVGuide)</property>
 			<property name="submenuVisibility">tvguide</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">livetv</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),livetv)</visible>
 		</item>
@@ -486,6 +554,8 @@
 			<property name="action">ActivateWindow(TVRecordings)</property>
 			<property name="path">ActivateWindow(TVRecordings)</property>
 			<property name="submenuVisibility">tv-recordings</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">livetv</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),livetv)</visible>
 		</item>
@@ -500,6 +570,8 @@
 			<property name="action">ActivateWindow(TVProviders)</property>
 			<property name="path">ActivateWindow(TVProviders)</property>
 			<property name="submenuVisibility">tv-providers</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">livetv</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),livetv)</visible>
 		</item>
@@ -514,6 +586,8 @@
 			<property name="action">ActivateWindow(TVTimers)</property>
 			<property name="path">ActivateWindow(TVTimers)</property>
 			<property name="submenuVisibility">tv-timers</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">livetv</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),livetv)</visible>
 		</item>
@@ -528,6 +602,8 @@
 			<property name="action">ActivateWindow(TVSearch)</property>
 			<property name="path">ActivateWindow(TVSearch)</property>
 			<property name="submenuVisibility">tv-search</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">livetv</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),livetv)</visible>
 		</item>
@@ -542,6 +618,8 @@
 			<property name="action">ActivateWindow(Videos,videodb://musicvideos/titles/,return)</property>
 			<property name="path">videodb://musicvideos/titles/</property>
 			<property name="submenuVisibility">titles</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">videos</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),videos)</visible>
 		</item>
@@ -556,6 +634,8 @@
 			<property name="action">ActivateWindow(Videos,Files,return)</property>
 			<property name="path">Files</property>
 			<property name="submenuVisibility">files</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">videos</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),videos)</visible>
 		</item>
@@ -570,6 +650,8 @@
 			<property name="action">ActivateWindow(Videos,Addons,return)</property>
 			<property name="path">Addons</property>
 			<property name="submenuVisibility">video-addons</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">videos</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),videos)</visible>
 		</item>
@@ -584,6 +666,8 @@
 			<property name="action">UpdateLibrary(video)</property>
 			<property name="path">UpdateLibrary(video)</property>
 			<property name="submenuVisibility">update-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">videos</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),videos)</visible>
 		</item>
@@ -598,6 +682,8 @@
 			<property name="action">CleanLibrary(video)</property>
 			<property name="path">CleanLibrary(video)</property>
 			<property name="submenuVisibility">clean-library</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">videos</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),videos)</visible>
 		</item>
@@ -612,6 +698,8 @@
 			<property name="action">ActivateWindow(FileManager)</property>
 			<property name="path">ActivateWindow(FileManager)</property>
 			<property name="submenuVisibility">filemanager</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">settings</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),settings)</visible>
 		</item>
@@ -626,6 +714,8 @@
 			<property name="action">ActivateWindow(Profiles)</property>
 			<property name="path">ActivateWindow(Profiles)</property>
 			<property name="submenuVisibility">profiles</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">settings</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),settings)</visible>
 		</item>
@@ -640,6 +730,8 @@
 			<property name="action">ActivateWindow(SystemInfo)</property>
 			<property name="path">ActivateWindow(SystemInfo)</property>
 			<property name="submenuVisibility">systeminfo</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">settings</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),settings)</visible>
 		</item>
@@ -654,6 +746,8 @@
 			<property name="action">ActivateWindow(EventLog,events://,return)</property>
 			<property name="path">events://</property>
 			<property name="submenuVisibility">eventlog</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 			<property name="parent">settings</property>
 			<visible>String.IsEqual(Container(300).ListItem.Property(name),settings)</visible>
 		</item>
@@ -671,6 +765,8 @@
 			<property name="action">ReloadSkin()</property>
 			<property name="path">ReloadSkin()</property>
 			<property name="submenuVisibility">reload skin</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="2">
 			<label>31360</label>
@@ -686,6 +782,8 @@
 			<property name="action">SystemLogOff</property>
 			<property name="path">SystemLogOff</property>
 			<property name="submenuVisibility">logoff</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="3">
 			<label>20046</label>
@@ -700,6 +798,8 @@
 			<property name="action">mastermode</property>
 			<property name="path">mastermode</property>
 			<property name="submenuVisibility">mastermode</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="4">
 			<label>13012</label>
@@ -714,6 +814,8 @@
 			<property name="action">Quit()</property>
 			<property name="path">Quit()</property>
 			<property name="submenuVisibility">exit</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="5">
 			<label>13005</label>
@@ -728,6 +830,8 @@
 			<property name="action">Powerdown()</property>
 			<property name="path">Powerdown()</property>
 			<property name="submenuVisibility">powerdown</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="6">
 			<label>20150</label>
@@ -742,6 +846,8 @@
 			<property name="action">AlarmClock(shutdowntimer,Shutdown())</property>
 			<property name="path">AlarmClock(shutdowntimer,Shutdown())</property>
 			<property name="submenuVisibility">shutdowntimer</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="7">
 			<label>20151</label>
@@ -756,6 +862,8 @@
 			<property name="action">CancelAlarm(shutdowntimer)</property>
 			<property name="path">CancelAlarm(shutdowntimer)</property>
 			<property name="submenuVisibility">cancel timer</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="8">
 			<label>13011</label>
@@ -770,6 +878,8 @@
 			<property name="action">Suspend()</property>
 			<property name="path">Suspend()</property>
 			<property name="submenuVisibility">suspend</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="9">
 			<label>13010</label>
@@ -784,6 +894,8 @@
 			<property name="action">Hibernate()</property>
 			<property name="path">Hibernate()</property>
 			<property name="submenuVisibility">hibernate</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="10">
 			<label>13013</label>
@@ -798,6 +910,8 @@
 			<property name="action">Reset()</property>
 			<property name="path">Reset()</property>
 			<property name="submenuVisibility">reboot</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 		<item id="11">
 			<label>5</label>
@@ -812,6 +926,8 @@
 			<property name="action">ActivateWindow(settings)</property>
 			<property name="path">ActivateWindow(settings)</property>
 			<property name="submenuVisibility">settings</property>
+			<property name="widgetAspect">Poster</property>
+			<property name="widgetStyle">Square</property>
 		</item>
 	</include>
 	<variable name="GlobalFanart_MultiWidgets_Parent">

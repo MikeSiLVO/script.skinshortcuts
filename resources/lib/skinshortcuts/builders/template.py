@@ -13,6 +13,7 @@ from ..conditions import (
     slot_suffixes,
     suffix_condition,
     suffix_property,
+    used_suffixes,
     with_defaults,
 )
 from ..constants import extract_path_from_action
@@ -64,16 +65,6 @@ def _replace_marker(
     if tail and replacements:
         last = replacements[-1]
         last.tail = (last.tail or "") + tail
-
-
-def _slot_suffixes_in_use(item: MenuItem) -> set[str]:
-    """Slot suffixes the item's properties use, plus the bare one."""
-    suffixes = {""}
-    for prop_name in item.properties:
-        _, dot, slot = prop_name.rpartition(".")
-        if dot and slot.isdigit():
-            suffixes.add(f".{slot}")
-    return suffixes
 
 
 class TemplateBuilder:
@@ -1025,9 +1016,9 @@ class TemplateBuilder:
         if not self.property_schema:
             return
 
-        suffixes_in_use = _slot_suffixes_in_use(item)
+        suffixes = used_suffixes(item.properties)
         for prop_name, fallback in self.property_schema.fallbacks.items():
-            for suffix in suffixes_in_use:
+            for suffix in suffixes:
                 suffixed_prop = f"{prop_name}{suffix}" if suffix else prop_name
 
                 if lookup(suffixed_prop, context, item.properties) is not None:

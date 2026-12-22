@@ -251,6 +251,8 @@ Default values when property is not set:
 
 Rules are evaluated in order. First match wins.
 
+The value is available in templates and in the management dialog. The menu item also gets it, as `ListItem.Property(widgetArt)`, unless the property is `templateOnly` or its [`requires`](#requires-check) is not met. Each numbered slot an item uses resolves its own value.
+
 A `<fallback>` may contain `<include content="name" />` to pull in shared `<when>`/`<default>` rules defined in `<includes>`. Includes inside a fallback are expanded in place before the rules are evaluated.
 
 > **See also:** [Conditions](conditions.md) for condition syntax

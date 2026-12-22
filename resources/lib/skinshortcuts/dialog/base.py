@@ -13,7 +13,6 @@ try:
 except ImportError:
     IN_KODI = False
 
-from ..conditions import evaluate_condition, suffix_condition
 from ..constants import (
     MENUS_FILE,
     PROPERTIES_FILE,
@@ -467,13 +466,9 @@ class DialogBaseMixin(xbmcgui.WindowXMLDialog):
             if effective_prop_name in props and props[effective_prop_name]:
                 continue
 
-            for rule in fallback.rules:
-                condition = rule.condition
-                if condition and self.property_suffix:
-                    condition = suffix_condition(condition, self.property_suffix)
-                if not condition or evaluate_condition(condition, props):
-                    props[effective_prop_name] = rule.value
-                    break
+            value = fallback.resolve(props, self.property_suffix)
+            if value is not None:
+                props[effective_prop_name] = value
 
         return props
 
