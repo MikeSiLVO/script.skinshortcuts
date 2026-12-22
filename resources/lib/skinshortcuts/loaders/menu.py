@@ -473,8 +473,6 @@ def _parse_item(
             message=get_attr(protect_elem, "message", ""),
         )
 
-    dialog_visible = get_attr(elem, "visible") or ""
-
     return MenuItem(
         name=item_name,
         label=label,
@@ -483,7 +481,7 @@ def _parse_item(
         icon=get_text(elem, "icon") or overrides.get("DefaultShortcut.png", "DefaultShortcut.png"),
         thumb=get_text(elem, "thumb"),
         item_visible=item_visible,
-        dialog_visible=dialog_visible,
+        visible=get_attr(elem, "visible"),
         disabled=get_text(elem, "disabled", "false").lower() == "true",
         required=get_bool(elem, "required"),
         protection=protection,

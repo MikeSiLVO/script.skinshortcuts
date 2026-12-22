@@ -183,7 +183,7 @@ class MenuItem:
     icon: str = "DefaultShortcut.png"
     thumb: str = ""
     item_visible: str = ""  # Output to includes.xml (<visible> element)
-    dialog_visible: str = ""  # Filter in management dialog (visible= attribute)
+    visible: str = ""  # Kodi condition for loading the item at all (visible= attribute)
     disabled: bool = False
     required: bool = False  # If True, item cannot be deleted
     protection: Protection | None = None

@@ -355,7 +355,7 @@ class MenuManager:
         for item in default_menu.items:
             if item.name in working_names:
                 continue
-            if item.dialog_visible and not check_visible(item.dialog_visible):
+            if not check_visible(item.visible):
                 continue
             removed.append(item)
         return removed

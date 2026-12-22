@@ -18,7 +18,7 @@ Dataclasses for everything the config files describe, plus the `BuildMode` and `
 
 - `Menu` covers both a menus.xml `<menu>` and a `<submenu>` (`is_submenu`). Per-item submenu instances and user-created menus are `Menu` objects too: an instance records its template in `template_origin`, and a custom widget menu has `menu_type="widgets"`. `container` names the skin list that shows the menu, which visibility tests in the includes need.
 - `MenuItem.properties` holds widget, background and skin properties in one dict, keyed by property name with any slot tail.
-- `MenuItem.item_visible` is the `<visible>` condition written into the includes; `dialog_visible` is the `visible` attribute tested at load ([CONCEPTS.md](../CONCEPTS.md#items-a-visible-condition-hides)).
+- `MenuItem.item_visible` is the `<visible>` condition written into the includes; `visible` is the `visible=` attribute tested at load ([CONCEPTS.md](../CONCEPTS.md#items-a-visible-condition-hides)).
 - `MenuItem.action` is the action shown for display: the last unconditional action, else the first. Every action reaches the output.
 - `MenuItem.original_action` holds the skin default's action, which the dialog shows to the skin as `originalAction`.
 - `MenuItem.submenu` names the linked `<submenu>` template, and `is_placeholder` marks the stand-in an empty menu shows.

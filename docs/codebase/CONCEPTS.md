@@ -20,7 +20,7 @@ Rules that span several modules and that no single file shows. Each section name
 
 ## Items a visible= condition hides
 
-- The `visible` attribute on a menus.xml item (`MenuItem.dialog_visible`) is tested against Kodi when config loads. `merge_menu` leaves out items whose condition fails, so they are absent from the includes and from the dialog. The `<visible>` child element (`MenuItem.item_visible`) is different: it is written into the includes for Kodi to evaluate.
+- The `visible` attribute on a menus.xml item (`MenuItem.visible`) is tested against Kodi when config loads. `merge_menu` leaves out items whose condition fails, so they are absent from the includes and from the dialog. The `<visible>` child element (`MenuItem.item_visible`) is different: it is written into the includes for Kodi to evaluate.
 - `merge_items` keeps hidden items, so stored positions count them.
 - `MenuManager` records each menu's hidden items at load (`_hidden_items`) and puts each back after the nearest item it followed before diffing (`_with_hidden`). A save therefore keeps their stored edits, deletions and positions.
 - The restore picker skips a deleted default whose condition currently fails (`get_removed_items`).

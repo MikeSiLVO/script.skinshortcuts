@@ -304,7 +304,7 @@ def merge_menu(
 ) -> Menu:
     """Merge a menu's skin default with the user's changes, leaving out items visible= hides."""
     hidden = {
-        item.name for item in default_menu.items if not check_visible(item.dialog_visible)
+        item.name for item in default_menu.items if not check_visible(item.visible)
     }
     return replace(default_menu, items=[
         item for item in merge_items(default_menu, diff, icon_overrides)
