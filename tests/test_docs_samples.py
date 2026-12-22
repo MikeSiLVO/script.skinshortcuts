@@ -219,11 +219,11 @@ def test_properties_sample(tmp_path: Path) -> None:
     button = schema.buttons.get(350)
     assert button is not None
     assert button.property_name == "widgetStyle"
-    assert button.suffix is True
+    assert button.use_suffix is True
     assert button.requires == "widget"
     grouped = schema.buttons.get(360)
     assert grouped is not None
-    assert grouped.suffix is False
+    assert grouped.use_suffix is False
     assert grouped.type == "toggle"
 
     fallback = schema.fallbacks["widgetStyle"]

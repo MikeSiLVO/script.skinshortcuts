@@ -33,11 +33,11 @@ class ButtonMapping:
 
     button_id: int
     property_name: str
-    suffix: bool = False  # If True, append property_suffix to property name at runtime
+    use_suffix: bool = False
     heading: str = ""
     show_none: bool = True
-    show_icons: bool = True  # Show icons in select dialog (useDetails=True)
-    type: str = ""  # "widget", "background", "toggle", "text", "number", or "select"
+    show_icons: bool = True
+    type: str = ""  # "widget", "background", "toggle", "text", "number", or "options"
     requires: str = ""  # Property name that must have a value for button to be active
     rename: bool = False  # Opt-in: prompt for a label after picking (type="widget" only)
 
@@ -50,7 +50,7 @@ class SchemaProperty:
     template_only: bool = False
     requires: str = ""  # Property name that must have a value
     options: list[SchemaOption] = field(default_factory=list)
-    type: str = ""  # "widget", "background", "toggle", or "options"
+    type: str = ""  # "widget", "background", "toggle", "text", "number", or "options"
     value: str = ""  # For toggle: custom value instead of "True"
 
 

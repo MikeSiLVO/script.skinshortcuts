@@ -145,7 +145,7 @@ class PropertiesMixin:
         if not item:
             return False
 
-        suffix = self.property_suffix if button.suffix else ""
+        suffix = self.property_suffix if button.use_suffix else ""
         requires = button.requires or (prop.requires if prop else "")
         requires_name = f"{requires}{suffix}" if requires else ""
         if not requires_met(requires_name, item.properties):
@@ -585,7 +585,7 @@ class PropertiesMixin:
     def _handle_options_property(self, prop, item: MenuItem, button, prop_name: str) -> bool:
         """Handle an options-type property via a picker, notifying when no option is visible."""
         item_props = self._get_item_properties(item)
-        suffix = self.property_suffix if button.suffix else ""
+        suffix = self.property_suffix if button.use_suffix else ""
 
         visible_options = [
             opt for opt in prop.options

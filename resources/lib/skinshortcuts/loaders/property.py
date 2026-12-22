@@ -209,7 +209,7 @@ class PropertyLoader:
             report_missing("Property Button Error", self.path, elem, "property", key="id")
             return None
 
-        suffix = get_bool(elem, "suffix", default_suffix)
+        use_suffix = get_bool(elem, "suffix", default_suffix)
         heading = get_attr(elem, "heading")
         show_none = get_bool(elem, "showNone", True)
         show_icons = get_bool(elem, "showIcons", True)
@@ -220,7 +220,7 @@ class PropertyLoader:
         return ButtonMapping(
             button_id=button_id,
             property_name=property_name,
-            suffix=suffix,
+            use_suffix=use_suffix,
             heading=heading,
             show_none=show_none,
             show_icons=show_icons,
