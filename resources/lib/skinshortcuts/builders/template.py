@@ -501,7 +501,7 @@ class TemplateBuilder:
                     include.extend(list(controls))
 
             for var_def in template.variables:
-                var_elem = self._build_variable(var_def, context, item)
+                var_elem = self._build_variable(var_def, context, item, output.suffix)
                 if var_elem is not None:
                     self._add_variable(var_elem, variable_map)
 
@@ -586,11 +586,12 @@ class TemplateBuilder:
         var_def: VariableDefinition,
         context: dict[str, str],
         item: MenuItem,
+        suffix: str = "",
         parent_context: dict[str, str] | None = None,
         parent_item: MenuItem | None = None,
     ) -> ET.Element | None:
-        """Build a Kodi <variable> element, $PARENT[] resolving in items scope."""
-        if not self._condition_holds(var_def.condition, item, context):
+        """Build a Kodi <variable> if its suffixed condition holds, $PARENT[] in items scope."""
+        if not self._condition_holds(var_def.condition, item, context, suffix):
             return None
 
         if var_def.content is None:
@@ -728,14 +729,13 @@ class TemplateBuilder:
             written = f'<variableGroup content="{group_ref.name}"/>'
             self._warn_circular("Variable Group", written, _chain, group_ref.name)
             return
-        if not self._condition_holds(group_ref.condition, item, context):
+        suffix = override_suffix if override_suffix else group_ref.suffix
+        if not self._condition_holds(group_ref.condition, item, context, suffix):
             return
 
         var_group = self.schema.get_variable_group(group_ref.name)
         if not var_group:
             return
-
-        suffix = override_suffix if override_suffix else group_ref.suffix
 
         for nested_ref in var_group.group_refs:
             from ..models.template import VariableGroupReference
@@ -756,7 +756,9 @@ class TemplateBuilder:
             if not var_def:
                 continue
 
-            var_elem = self._build_variable(var_def, context, item, parent_context, parent_item)
+            var_elem = self._build_variable(
+                var_def, context, item, suffix, parent_context, parent_item
+            )
             if var_elem is not None:
                 self._add_variable(var_elem, variable_map)
 
@@ -1553,6 +1555,6 @@ class TemplateBuilder:
             text = process_math_expressions(text, properties)
 
         if "$IF[" in text:
-            text = process_if_expressions(text, properties)
+            text = process_if_expressions(text, properties, context.get("suffix", ""))
 
         return text

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .conditions import evaluate_condition, lookup
+from .conditions import evaluate_condition, lookup, suffix_condition
 from .log import notify
 
 
@@ -176,8 +176,8 @@ def evaluate_math(expr: str, properties: dict[str, str]) -> str:
     return evaluator.evaluate(expr)
 
 
-def evaluate_if(expr: str, properties: dict[str, str]) -> str:
-    """Evaluate a $IF expression to the first matching clause's value."""
+def evaluate_if(expr: str, properties: dict[str, str], suffix: str = "") -> str:
+    """Evaluate a $IF expression to the first matching clause's value, conditions suffixed."""
     expr = expr.strip()
 
     clauses: list[tuple[str, str]] = []
@@ -225,7 +225,7 @@ def evaluate_if(expr: str, properties: dict[str, str]) -> str:
             break
 
     for condition, value in clauses:
-        if evaluate_condition(condition, properties):
+        if evaluate_condition(suffix_condition(condition, suffix), properties):
             return value
 
     return else_value if else_value is not None else ""
@@ -247,11 +247,12 @@ def process_math_expressions(
 def process_if_expressions(
     text: str,
     properties: dict[str, str],
+    suffix: str = "",
 ) -> str:
-    """Process all $IF[...] expressions in text."""
+    """Process all $IF[...] expressions in text, any suffix applied to their conditions."""
     pattern = re.compile(r"\$IF\[([^\]]+)\]")
 
     def replace(match: re.Match) -> str:
-        return evaluate_if(match.group(1), properties)
+        return evaluate_if(match.group(1), properties, suffix)
 
     return pattern.sub(replace, text)

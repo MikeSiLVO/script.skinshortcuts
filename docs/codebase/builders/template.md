@@ -43,7 +43,7 @@ Every condition and `from` source in steps 4 to 6 takes the output's suffix, or 
 - `<skinshortcuts>onclick</skinshortcuts>` becomes the item's `<onclick>` elements, in the same order as menu includes ([Entries](README.md#entries)).
 - `<skinshortcuts include="X">` is replaced by the controls of templates.xml include `X`, processed in the same context, inline or inside a Kodi `<include name="X">` with `wrap="true"`. It is dropped when its `condition` fails; a loop is reported and cut.
 - `<skinshortcuts insert="X">` expands an items template, below.
-- Text, tails and attribute values go through `_substitute_text`, which replaces `$EXP`, `$PARENT`, `$PROPERTY`, `$MATH` and `$IF` in that order. `$INCLUDE[X]` in text becomes an `<include>` child.
+- Text, tails and attribute values go through `_substitute_text`, which replaces `$EXP`, `$PARENT`, `$PROPERTY`, `$MATH` and `$IF` in that order. A `$IF` condition takes the output's suffix. `$INCLUDE[X]` in text becomes an `<include>` child.
 - Leaf elements left with no text and no attributes are removed (`_remove_empty_elements`).
 
 ## Items templates
@@ -68,6 +68,7 @@ Raw templates build no variables and no include, insert or onclick markers; the 
 ## Variables
 
 - A template's `<variable>` definitions, and those of the variableGroups it references, build once per matching item. A name holding `$PROPERTY[...]` gives each item its own variable; a fixed name collects every item's `<value>` elements in one variable (`_add_variable`).
+- The conditions on a `<variable>`, on a variableGroup reference and on the group's entries take the reference's own suffix when it sets one, else the output's.
 - `<value iterate="..." as="x">` expands before substitution into one value per slot, by count or by the slots the item holds, filling `$PROPERTY[xIndex]` and `$PROPERTY[xSuffix]` and suffixing the other property names (`_expand_iterate_values`).
 - The `output` and `condition` attributes control the build and are stripped from the emitted variable.
 

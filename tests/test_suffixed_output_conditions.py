@@ -104,8 +104,55 @@ MARKERS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def _labels(tmp_path: Path, templates: str = TEMPLATES_XML) -> dict[str, list[str]]:
-    """Sorted labels the w1 and w2 outputs build from the test skin files."""
+IF_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+  <template menu="mainmenu">
+    <output include="w1" idprefix="81" />
+    <output include="w2" idprefix="82" suffix=".2" />
+    <property name="kind" from="widgetType" />
+    <controls>
+      <control type="label">
+        <label>$PROPERTY[name]:$IF[widgetType IN movies,episodes THEN video ELIF widgetType """ \
+    """THEN music ELSE none]:$IF[kind=episodes THEN own ELSE other]:$IF[widgetPath.2 THEN two """ \
+    """ELSE one]</label>
+      </control>
+    </controls>
+  </template>
+</templates>
+"""
+
+VARIABLES_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+  <variables>
+    <variable name="ref" output="Ref$PROPERTY[suffix]-$PROPERTY[name]"><value>x</value></variable>
+    <variable name="own" output="Own$PROPERTY[suffix]-$PROPERTY[name]" """ \
+    """condition="widgetType IN movies,episodes"><value>x</value></variable>
+    <variable name="slot" output="Slot-$PROPERTY[name]" condition="widgetType=episodes">
+      <value>x</value>
+    </variable>
+    <variableGroup name="refs"><variable content="ref" /></variableGroup>
+    <variableGroup name="owns"><variable content="own" /></variableGroup>
+    <variableGroup name="slots"><variable content="slot" /></variableGroup>
+  </variables>
+  <template menu="mainmenu">
+    <output include="w1" idprefix="81" />
+    <output include="w2" idprefix="82" suffix=".2" />
+    <variableGroup content="refs" condition="widgetType IN movies,episodes" />
+    <variableGroup content="owns" />
+    <variables>
+      <variable name="Inline$PROPERTY[suffix]-$PROPERTY[name]" """ \
+    """condition="widgetType IN movies,episodes"><value>x</value></variable>
+    </variables>
+  </template>
+  <template include="plain" menu="mainmenu">
+    <variableGroup content="slots" suffix=".2" />
+  </template>
+</templates>
+"""
+
+
+def _build(tmp_path: Path, templates: str) -> ET.Element:
+    """Build the test skin files into an includes tree."""
     for name, text in (
         ("menus.xml", MENUS_XML),
         ("properties.xml", PROPERTIES_XML),
@@ -115,9 +162,13 @@ def _labels(tmp_path: Path, templates: str = TEMPLATES_XML) -> dict[str, list[st
     config = SkinConfig.load(tmp_path, load_user=False)
     out = tmp_path / "includes.xml"
     config.build_includes(out)
-    root = ET.parse(out).getroot()
+    return ET.parse(out).getroot()
+
+
+def _labels(tmp_path: Path, templates: str = TEMPLATES_XML) -> dict[str, list[str]]:
+    """Sorted labels the w1 and w2 outputs build from the test skin files."""
     result = {}
-    for include in root.findall("include"):
+    for include in _build(tmp_path, templates).findall("include"):
         name = include.get("name", "")
         if name.endswith(("-w1", "-w2")):
             result[name[-2:]] = sorted(e.text or "" for e in include.iter("label"))
@@ -135,3 +186,19 @@ def test_conditions_read_template_values_as_set(tmp_path):
     labels = _labels(tmp_path, MARKERS_XML)
     assert labels["w1"] == ["first:v:wide", "first:video", "split:m:tall", "split:panel"]
     assert labels["w2"] == ["first:m:tall", "split:v:wide", "split:video"]
+
+
+def test_if_conditions_read_the_output_slot(tmp_path):
+    """$IF reads the output's slot, a template value as set and a written slot as written."""
+    labels = _labels(tmp_path, IF_XML)
+    assert labels["w1"] == ["first:video:other:one", "split:music:other:two"]
+    assert labels["w2"] == ["first:none:other:one", "split:video:own:two"]
+
+
+def test_variable_conditions_read_the_slot(tmp_path):
+    """Variable and variableGroup conditions read the output's slot, or the reference's own."""
+    names = {var.get("name") for var in _build(tmp_path, VARIABLES_XML).findall("variable")}
+    assert names == {
+        "Inline-first", "Inline.2-split", "Ref-first", "Ref.2-split", "Own-first", "Own.2-split",
+        "Slot-split",
+    }
