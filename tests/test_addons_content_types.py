@@ -1,4 +1,4 @@
-"""Content source="addons" must query both plugin and script types, games by the game type."""
+"""Content source="addons" must query both plugin and script types, games by Kodi's own list."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ from skinshortcuts.providers.content import ContentProvider
 
 PLUGINSOURCE = "xbmc.python.pluginsource"
 SCRIPT = "xbmc.python.script"
-GAME = "kodi.addon.game"
 
 
 def _provider(responses: dict[str, list[dict]]):
@@ -99,21 +98,55 @@ def test_target_aliases_map_to_content(target: str, content: str):
     assert {c["content"] for c in calls} == {content}
 
 
+def _game_provider(files: list[dict] | None):
+    """ContentProvider whose JSON-RPC lists the given files under Kodi's Game add-ons path."""
+    provider = ContentProvider()
+
+    def fake(method: str, params: dict | None = None):
+        assert method == "Files.GetDirectory"
+        assert (params or {})["directory"] == "addons://sources/game/"
+        return {"files": files}
+
+    provider._jsonrpc = fake  # type: ignore[method-assign]
+    return provider
+
+
 @pytest.mark.parametrize("target", ["game", "games"])
-def test_games_query_the_game_type_without_content(target: str):
-    provider, calls = _provider({})
+@pytest.mark.parametrize("query", ["", "/", "/?content_type=game"])
+def test_game_plugin_browses_in_games_window(target: str, query: str):
+    provider = _game_provider(
+        [
+            {
+                "file": f"plugin://plugin.program.Launcher{query}",
+                "filetype": "directory",
+                "label": "Launcher",
+                "thumbnail": "image://icon.png/",
+            }
+        ]
+    )
 
-    provider.resolve(Content(source="addons", target=target))
+    result = provider.resolve(Content(source="addons", target=target))
 
-    assert calls == [{"type": GAME, "enabled": True, "properties": ["name", "thumbnail"]}]
+    assert [s.label for s in result] == ["Launcher"]
+    assert result[0].icon == "image://icon.png/"
+    assert result[0].browse_path == "plugin://plugin.program.Launcher/"
+    assert result[0].browse_window == "games"
 
 
-def test_game_plugin_browses_in_games_window():
-    provider, _ = _provider(
-        {GAME: [{"addonid": "plugin.game.x", "name": "Game X", "type": PLUGINSOURCE}]}
+@pytest.mark.parametrize("scheme", ["script", "game"])
+def test_game_script_and_standalone_game_launch(scheme: str):
+    provider = _game_provider(
+        [{"file": f"{scheme}://game.x", "filetype": "file", "label": "Game X"}]
     )
 
     result = provider.resolve(Content(source="addons", target="games"))
 
-    assert result[0].browse_path == "plugin://plugin.game.x/"
-    assert result[0].browse_window == "games"
+    assert result[0].action == "RunAddon(game.x)"
+    assert result[0].browse_path == ""
+
+
+@pytest.mark.parametrize("files", [None, []])
+def test_no_game_addons_resolve_to_nothing(files: list[dict] | None):
+    provider = _game_provider(files)
+
+    assert provider.resolve(Content(source="addons", target="games")) == []

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 
 import xbmc
 import xbmcvfs
@@ -40,7 +41,7 @@ _SOURCES_TARGET_ALIASES: dict[str, str] = {
     "program": "programs",
 }
 
-# Addons.GetAddons content accepts: video, audio, image, executable; game goes by type
+# Addons.GetAddons content accepts: video, audio, image, executable; not game
 _ADDONS_TARGET_ALIASES: dict[str, str] = {
     "video": "video",
     "videos": "video",
@@ -390,26 +391,7 @@ class ContentProvider:
             "game": "games",
         }
 
-        if content == "game":
-            queries = [{"type": "kodi.addon.game"}]
-        else:
-            # type matches only an add-on's first extension point
-            queries = [
-                {"type": addon_type, "content": content}
-                for addon_type in ("xbmc.python.pluginsource", "xbmc.python.script")
-            ]
-
-        addons: dict[str, dict] = {}
-        for query in queries:
-            result = self._jsonrpc(
-                "Addons.GetAddons",
-                {**query, "enabled": True, "properties": ["name", "thumbnail"]},
-            )
-            for addon in _collection(result, "addons"):
-                addon_id = addon.get("addonid", "")
-                if addon_id:
-                    addons.setdefault(addon_id, addon)
-
+        addons = self._get_game_addons() if content == "game" else self._get_addons(content)
         if not addons:
             return []
 
@@ -441,6 +423,48 @@ class ContentProvider:
 
         self._cache[cache_key] = shortcuts
         return shortcuts
+
+    def _get_addons(self, content: str) -> dict[str, dict]:
+        """Get enabled plugins and scripts that provide a content type, keyed by add-on id."""
+        addons: dict[str, dict] = {}
+        # type matches only an add-on's first extension point
+        for addon_type in ("xbmc.python.pluginsource", "xbmc.python.script"):
+            result = self._jsonrpc(
+                "Addons.GetAddons",
+                {
+                    "type": addon_type,
+                    "content": content,
+                    "enabled": True,
+                    "properties": ["name", "thumbnail"],
+                },
+            )
+            for addon in _collection(result, "addons"):
+                addon_id = addon.get("addonid", "")
+                if addon_id:
+                    addons.setdefault(addon_id, addon)
+        return addons
+
+    def _get_game_addons(self) -> dict[str, dict]:
+        """Get the add-ons Kodi lists under Game add-ons, keyed by add-on id."""
+        # Addons.GetAddons has no working filter for games
+        result = self._jsonrpc(
+            "Files.GetDirectory",
+            {
+                "directory": "addons://sources/game/",
+                "media": "files",
+                "properties": ["thumbnail"],
+            },
+        )
+        addons: dict[str, dict] = {}
+        for entry in _collection(result, "files"):
+            url = urlsplit(entry.get("file", ""))
+            if url.netloc:
+                addons[url.netloc] = {
+                    "name": entry.get("label") or url.netloc,
+                    "thumbnail": entry.get("thumbnail", ""),
+                    "type": "xbmc.python.pluginsource" if url.scheme == "plugin" else "",
+                }
+        return addons
 
     def _resolve_favourites(self) -> list[ResolvedShortcut]:
         """Resolve user favourites."""
