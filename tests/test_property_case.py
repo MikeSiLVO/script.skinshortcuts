@@ -87,7 +87,7 @@ class _FakeManager:
         self.writes[prop_name] = value
         return True
 
-    def clear_custom_widget(self, *a):
+    def clear_custom_widget_menu(self, *a):
         return True
 
 

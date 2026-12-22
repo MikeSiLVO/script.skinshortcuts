@@ -165,7 +165,7 @@ class MenuManager:
 
         return cw_menu_id
 
-    def clear_custom_widget(self, menu_id: str, item_id: str, suffix: str = "") -> bool:
+    def clear_custom_widget_menu(self, menu_id: str, item_id: str, suffix: str = "") -> bool:
         """Clear a custom widget menu and remove the reference."""
         item = self._get_working_item(menu_id, item_id)
         if not item:

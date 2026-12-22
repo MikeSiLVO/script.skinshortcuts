@@ -40,7 +40,7 @@ Rules that span several modules and that no single file shows. Each section name
 
 - A custom widget is a menu of shortcuts the user builds for one widget slot. Its name is `custom-` plus 8 hex characters (`MenuManager.create_custom_widget_menu`), and the owning item points at it through `customWidget` for the base slot or `customWidget.N` for slot N.
 - The menu is created the first time the reference `{customWidget}` or `{customWidget.N}` is resolved, from a subdialog's `menu` or an onclose `menu` action (`SubdialogsMixin._resolve_menu_reference`). The forms `{item}.customwidget` and `{item}.customwidget.N` resolve the same way. A bare `{customWidget}` takes its slot from the subdialog's `suffix`.
-- Picking an ordinary widget for a slot, or clearing the slot, empties that slot's custom menu and drops the reference (`MenuManager.clear_custom_widget`). `type=clear` does the same from a RunScript call (`entry.clear_custom_widget`).
+- Picking an ordinary widget for a slot, or clearing the slot, empties that slot's custom menu and drops the reference (`MenuManager.clear_custom_widget_menu`). `type=clear` does the same from a RunScript call (`entry.clear_custom_widget`).
 - `SkinConfig.load` gives a `custom-` menu from userdata `menu_type="widgets"`. A save drops every menu the skin does not define that nothing references through a `customWidget` property, a per-item key or a `{item}` subdialog menu (`_cleanup_orphaned_menus`).
 - Output: `skinshortcuts-{item}-customwidget` and `skinshortcuts-{item}-customwidget{N}` for root menu items whose custom menu has items. Skinner view: [Custom Widgets](../skinning/widgets.md#custom-widgets).
 

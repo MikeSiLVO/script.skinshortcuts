@@ -274,7 +274,7 @@ class PropertiesMixin:
         self._clear_stale_options(item, suffix)
 
         if widget.type != "custom" and self.manager is not None:
-            self.manager.clear_custom_widget(self.menu_id, item.name, suffix)
+            self.manager.clear_custom_widget_menu(self.menu_id, item.name, suffix)
 
     def _clear_stale_options(self, item: MenuItem, suffix: str) -> None:
         """Clear slot option values whose option conditions all fail; values no option has stay."""
@@ -304,7 +304,7 @@ class PropertiesMixin:
         self._set_item_property(item, prefix, "", related)
 
         if self.manager is not None:
-            self.manager.clear_custom_widget(self.menu_id, item.name, suffix)
+            self.manager.clear_custom_widget_menu(self.menu_id, item.name, suffix)
 
     def _handle_background_property(
         self, item: MenuItem, prop_name: str, heading: str = ""

@@ -289,7 +289,7 @@ def clear_custom_widget(
 
         manager = MenuManager(shortcuts_path)
 
-        manager.clear_custom_widget(menu, item, suffix)
+        manager.clear_custom_widget_menu(menu, item, suffix)
 
         if property_name:
             schema = manager.config.property_schema
