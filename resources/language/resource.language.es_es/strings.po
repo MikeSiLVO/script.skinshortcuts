@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: noreply@noreply.com\n"
+"Report-Msgid-Bugs-To: translations@kodi.tv\n"
 "POT-Creation-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"PO-Revision-Date: 2026-08-13 08:20+0000\n"
+"PO-Revision-Date: 2026-12-20 11:26+0000\n"
 "Last-Translator: Alfonso Cachero <alfonso.cachero@gmail.com>\n"
 "Language-Team: Spanish (Spain) <https://kodi.weblate.cloud/projects/kodi-add-ons-scripts/script-skinshortcuts/es_es/>\n"
 "Language: es_es\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 msgctxt "Addon Summary"
 msgid "Custom menus, properties, and artwork for skins"
@@ -18,7 +18,7 @@ msgstr "Menús, propiedades y arte personalizado para skins"
 
 msgctxt "Addon Description"
 msgid "Add-on for skins to provide simple managing and listing of user shortcuts (requires skin support)"
-msgstr "Complemento para skins para proporcionar una gestión y listado sencillo de accesos directos de usuario (requiere que el skin lo soporte)"
+msgstr "Addon para skins para proporcionar una gestión y listado sencillo de accesos directos de usuario (requiere que el skin lo soporte)"
 
 msgctxt "#32000"
 msgid "Add"
@@ -30,19 +30,19 @@ msgstr "Eliminar"
 
 msgctxt "#32002"
 msgid "Move Up"
-msgstr "Mover arriba"
+msgstr "Mover Arriba"
 
 msgctxt "#32003"
 msgid "Move Down"
-msgstr "Mover abajo"
+msgstr "Mover Abajo"
 
 msgctxt "#32004"
 msgid "Video Playlist"
-msgstr "Lista de reproducción de vídeo"
+msgstr "Lista de Reproducción de Vídeo"
 
 msgctxt "#32005"
 msgid "Music Playlist"
-msgstr "Lista de reproducción de música"
+msgstr "Lista de Reproducción de Música"
 
 msgctxt "#32006"
 msgid "Favourite"
@@ -54,7 +54,7 @@ msgstr "Add-On"
 
 msgctxt "#32008"
 msgid "Mixed Playlist"
-msgstr "Lista de reproducción mixta"
+msgstr "Lista de Reproducción Mixta"
 
 msgctxt "#32009"
 msgid "Program"
@@ -62,15 +62,15 @@ msgstr "Programa"
 
 msgctxt "#32010"
 msgid "Video Add-On"
-msgstr "Add-on de vídeo"
+msgstr "Addon de Vídeo"
 
 msgctxt "#32011"
 msgid "Music Add-On"
-msgstr "Add-on de música"
+msgstr "Addon de Música"
 
 msgctxt "#32012"
 msgid "Picture Add-On"
-msgstr "Add-on de imágenes"
+msgstr "Addon de Imágenes"
 
 msgctxt "#32013"
 msgid "<None>"
@@ -90,11 +90,11 @@ msgstr "Programas de TV"
 
 msgctxt "#32017"
 msgid "Live TV"
-msgstr "TV en directo"
+msgstr "TV en Directo"
 
 msgctxt "#32018"
 msgid "Music Videos"
-msgstr "Vídeo musical"
+msgstr "Vídeo Musical"
 
 msgctxt "#32019"
 msgid "Music"
@@ -142,11 +142,11 @@ msgstr "Común"
 
 msgctxt "#32030"
 msgid "Video Library"
-msgstr "Biblioteca de vídeo"
+msgstr "Colección de Vídeo"
 
 msgctxt "#32031"
 msgid "Music Library"
-msgstr "Biblioteca de música"
+msgstr "Colección de Música"
 
 msgctxt "#32032"
 msgid "Play DVD"
@@ -162,7 +162,7 @@ msgstr "Elemento de menú común"
 
 msgctxt "#32035"
 msgid "Choose which items to display on the Main Menu"
-msgstr "Seleccione que elementos mostrar en el menú principal"
+msgstr "Seleccionar qué elementos mostrar en el Menú Principal"
 
 msgctxt "#32036"
 msgid "Choose shortcuts for %s"
@@ -174,7 +174,7 @@ msgstr "Restablecer todos los elementos de menú"
 
 msgctxt "#32038"
 msgid "Are you sure you want to reset all menu items back to default?"
-msgstr "¿Está seguro que quiere restablecer todos los elementos de menú a sus valores predeterminados?"
+msgstr "¿Seguro que se quiere restablecer todos los elementos de menú a sus valores por defecto?"
 
 msgctxt "#32039"
 msgid "Pick widget for %s"
@@ -194,7 +194,7 @@ msgstr "Nodo de vídeo desconocido"
 
 msgctxt "#32043"
 msgid "Choose shortcut category"
-msgstr "Seleccione categoría del acceso directo"
+msgstr "Seleccionar categoría del acceso directo"
 
 msgctxt "#32044"
 msgid "Select widget"
@@ -206,15 +206,15 @@ msgstr "Seleccionar fondo"
 
 msgctxt "#32046"
 msgid "Update video library"
-msgstr "Actualizar biblioteca de vídeo"
+msgstr "Actualizar colección de vídeo"
 
 msgctxt "#32047"
 msgid "Update audio library"
-msgstr "Actualizar biblioteca de música"
+msgstr "Actualizar colección de música"
 
 msgctxt "#32048"
 msgid "Choose item for menu"
-msgstr "Seleccione elemento para menú"
+msgstr "Seleccionar elemento para menú"
 
 msgctxt "#32049"
 msgid "Building menu..."
@@ -222,7 +222,7 @@ msgstr "Construyendo menú..."
 
 msgctxt "#32050"
 msgid "Default"
-msgstr "Predeterminado"
+msgstr "Por defecto"
 
 msgctxt "#32051"
 msgid "Single image"
@@ -242,11 +242,11 @@ msgstr "Comando Kodi"
 
 msgctxt "#32055"
 msgid "Clean video library"
-msgstr "Limpiar la biblioteca de vídeo"
+msgstr "Limpiar la colección de vídeo"
 
 msgctxt "#32056"
 msgid "Clean audio library"
-msgstr "Limpiar biblioteca de audio"
+msgstr "Limpiar colección de audio"
 
 msgctxt "#32057"
 msgid "Kodi Commands"
@@ -258,11 +258,11 @@ msgstr "Crear elemento de menú aquí"
 
 msgctxt "#32059"
 msgid "Skin Playlist"
-msgstr "Lista de reproducción de skin"
+msgstr "Lista de Reproducción de Skin"
 
 msgctxt "#32060"
 msgid "What do you want to do with the playlist?"
-msgstr "¿Qué quiere hacer con la lista de reproducción?"
+msgstr "¿Qué hacer con la lista de reproducción?"
 
 msgctxt "#32061"
 msgid "Display"
@@ -298,7 +298,7 @@ msgstr "Último canal"
 
 msgctxt "#32069"
 msgid "Video Source"
-msgstr "Fuente de vídeo"
+msgstr "Fuente de Vídeo"
 
 msgctxt "#32070"
 msgid "UPnP"
@@ -306,19 +306,19 @@ msgstr "UPnP"
 
 msgctxt "#32071"
 msgid "Customize Main Menu"
-msgstr "Personalizar menú principal"
+msgstr "Personalizar Menú Principal"
 
 msgctxt "#32072"
 msgid "Customize Submenu"
-msgstr "Personalizar submenú"
+msgstr "Personalizar Submenú"
 
 msgctxt "#32073"
 msgid "Music Source"
-msgstr "Fuente de música"
+msgstr "Fuente de Música"
 
 msgctxt "#32074"
 msgid "Library Sources"
-msgstr "Fuentes de biblioteca"
+msgstr "Fuentes de Colección"
 
 msgctxt "#32075"
 msgid "Sources"
@@ -342,7 +342,7 @@ msgstr "Vista de archivos"
 
 msgctxt "#32080"
 msgid "Edit %s Submenu"
-msgstr "Editar submenú %s"
+msgstr "Editar Submenú %s"
 
 msgctxt "#32081"
 msgid "Movies not in this source"
@@ -378,7 +378,7 @@ msgstr "Canales"
 
 msgctxt "#32089"
 msgid "Picture Source"
-msgstr "Fuente de imágenes"
+msgstr "Fuente de Imágenes"
 
 msgctxt "#32090"
 msgid "The item has been added to the menu"
@@ -386,7 +386,7 @@ msgstr "El elemento ha sido añadido al menú"
 
 msgctxt "#32091"
 msgid "Unable to add item to the menu. Please check log for errors."
-msgstr "No es posible añadir el elemento al menú. Por favor, compruebe el registro de errores."
+msgstr "No es posible añadir el elemento al menú. Comprobar el registro de errores."
 
 msgctxt "#32092"
 msgid "Unable to build menu."
@@ -394,15 +394,15 @@ msgstr "No es posible generar el menú."
 
 msgctxt "#32093"
 msgid "Upload debug log?"
-msgstr "¿Desea cargar el registro de depuración?"
+msgstr "¿Subir el registro de depuración?"
 
 msgctxt "#32094"
 msgid "Install Kodi Log Uploader add-on to easily provide a debug log."
-msgstr "Instale el complemento Kodi Log Uploader para proporcionar fácilmente un registro de depuración."
+msgstr "Instale el Addon Kodi Log Uploader para proporcionar fácilmente un registro de depuración."
 
 msgctxt "#32095"
 msgid "Choose default action for menu item"
-msgstr "Seleccionar acción predeterminada para el elemento del menú"
+msgstr "Seleccionar acción por defecto para el elemento del menú"
 
 msgctxt "#32096"
 msgid "Browse..."
@@ -438,7 +438,7 @@ msgstr "Restaurar un elemento del menú original"
 
 msgctxt "#32104"
 msgid "Reset to skin defaults"
-msgstr "Restablecer a valores predeterminados del skin"
+msgstr "Restablecer a valores por defecto del skin"
 
 msgctxt "#32105"
 msgid "There are no menu items to restore for this menu"
@@ -450,7 +450,7 @@ msgstr "Instalar proveedor de widget"
 
 msgctxt "#32107"
 msgid "Enable default widgets"
-msgstr "Activar widgets predeterminados"
+msgstr "Activar widgets por defecto"
 
 msgctxt "#32108"
 msgid "Party mode (music videos)"
@@ -486,7 +486,7 @@ msgstr "No pudo optenerse listado de directorio[CR][CR]Mire la bitácora para de
 
 msgctxt "#32116"
 msgid "The skin you are using does not support adding items directly to the main menu"
-msgstr "El skin que estás usando no admite añadir elementos directamente al menú principal"
+msgstr "El skin en uso no admite añadir elementos directamente al menú principal"
 
 msgctxt "#32117"
 msgid "Disable shortcut"
@@ -518,7 +518,7 @@ msgstr "Juegos"
 
 msgctxt "#32124"
 msgid "This addon is for skin developers, and requires skin support"
-msgstr "Este complemento es para desarrolladores de skins, y requiere el soporte del skin"
+msgstr "Este Addon es para desarrolladores de skins, y requiere el soporte del skin"
 
 msgctxt "#32125"
 msgid "Delete item?"
@@ -586,7 +586,7 @@ msgstr "Elegir Tipo de Widget"
 
 msgctxt "#32141"
 msgid "No Items"
-msgstr "No hay Objetos"
+msgstr "No Hay Objetos"
 
 msgctxt "#32142"
 msgid "No items available in this group"
@@ -682,7 +682,7 @@ msgstr "Sin Addons"
 
 msgctxt "#32168"
 msgid "No video add-ons installed"
-msgstr "No se han instalado addons de vídeo"
+msgstr "No se han instalado Addons de vídeo"
 
 msgctxt "#32169"
 msgid "Select Add-on"
@@ -762,7 +762,7 @@ msgstr "¿Reiniciar todas las vistas de colección elegidas?"
 
 msgctxt "#32188"
 msgid "Reset all add-on view selections?"
-msgstr "¿Reiniciar todas las vistas de addon elegidas?"
+msgstr "¿Reiniciar todas las vistas de Addon elegidas?"
 
 msgctxt "#32189"
 msgid "%s (reset)"
@@ -770,7 +770,7 @@ msgstr "%s (reiniciar)"
 
 msgctxt "#32191"
 msgid "Reset all menus and views to skin defaults?[CR]All customizations will be removed."
-msgstr ""
+msgstr "¿Reiniciar todos los menús y vistas a sus valores por defecto?[CR]Todas las personalizaciones se eliminarán."
 
 msgctxt "#32192"
 msgid "Reset all view selections to skin defaults?"
@@ -782,7 +782,7 @@ msgstr "¿Reiniciar todos los menús?"
 
 msgctxt "#32194"
 msgid "Reset '%s' and its submenus to skin defaults?"
-msgstr "¿Reiniciar '%s' y sus submenús?"
+msgstr "¿Reiniciar '%s' y sus submenús a los valores por defecto del skin?"
 
 msgctxt "#32195"
 msgid "Reset '%s' to skin defaults?"
@@ -806,7 +806,7 @@ msgstr "%s - Elegir Vista"
 
 msgctxt "#32200"
 msgid "This skin is built for Skin Shortcuts v2. Switch skins or downgrade the add-on."
-msgstr "Esta skin esta construioda para Skin Shortcuts v2. Cambie la skin o baje la version del addon."
+msgstr "Esta skin esta construioda para Skin Shortcuts v2. Cambie la skin o baje la version del Addon."
 
 msgctxt "#32202"
 msgid "Ignore for this skin"
@@ -818,7 +818,7 @@ msgstr "Ordenar"
 
 msgctxt "#32204"
 msgid "Episodes not in this source"
-msgstr "No hay Episodios en esta fuente"
+msgstr "No hay episodios en esta fuente"
 
 msgctxt "#32205"
 msgid "This source has no matching items in your library"
@@ -826,7 +826,7 @@ msgstr "Esta fuente no tiene objetos coincidentes en la colección"
 
 msgctxt "#32206"
 msgid "Artists not in this source"
-msgstr "No hay Interpretes en esta fuente"
+msgstr "No hay artistas en esta fuente"
 
 msgctxt "#32207"
 msgid "Enable shortcut"
@@ -834,15 +834,15 @@ msgstr "Activar atajo"
 
 msgctxt "#32208"
 msgid "Reset all menus"
-msgstr ""
+msgstr "Reinciar todos los menúes"
 
 msgctxt "#32209"
 msgid "Reset all views"
-msgstr ""
+msgstr "Reiniciar todas las vistas"
 
 msgctxt "#32210"
 msgid "Reset menu"
-msgstr ""
+msgstr "Reiniciar menú"
 
 #~ msgctxt "#32191"
 #~ msgid "Reset all menus to skin defaults?[CR]All customizations will be removed."
