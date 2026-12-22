@@ -506,7 +506,7 @@ class TemplateBuilder:
                     self._add_variable(var_elem, variable_map)
 
             for group_ref in template.variable_groups:
-                effective_suffix = self._combine_suffixes(output.suffix, group_ref.suffix)
+                effective_suffix = self._effective_suffix(output.suffix, group_ref.suffix)
                 self._build_variable_group(
                     group_ref, context, item, variable_map, effective_suffix
                 )
@@ -527,8 +527,8 @@ class TemplateBuilder:
                     continue
                 yield idx, item, menu
 
-    def _combine_suffixes(self, base_suffix: str, ref_suffix: str) -> str:
-        """Combine the suffixes: the reference's when it has one, else the output's."""
+    def _effective_suffix(self, base_suffix: str, ref_suffix: str) -> str:
+        """The reference's suffix when it has one, else the output's."""
         return ref_suffix if ref_suffix else base_suffix
 
     def _build_context(
@@ -539,7 +539,7 @@ class TemplateBuilder:
         idx: int,
         menu: Menu,
     ) -> dict[str, str]:
-        """Build property context for a menu item, the output's suffix applied to each ref."""
+        """Build property context for a menu item; a ref uses its own suffix, else the output's."""
         context = self._base_context(item, idx, menu)
         context["idprefix"] = output.id_prefix
         context["id"] = f"{output.id_prefix}{idx}" if output.id_prefix else str(idx)
@@ -562,17 +562,17 @@ class TemplateBuilder:
                 self._set_template_value(context, var.name, value)
 
         for ref in template.preset_refs:
-            effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
+            effective_suffix = self._effective_suffix(output.suffix, ref.suffix)
             if self._condition_holds(ref.condition, item, context, effective_suffix):
                 self._apply_preset(ref, item, context, effective_suffix)
 
         for ref in template.preset_group_refs:
-            effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
+            effective_suffix = self._effective_suffix(output.suffix, ref.suffix)
             if self._condition_holds(ref.condition, item, context, effective_suffix):
                 self._apply_preset_group(ref, item, context, effective_suffix)
 
         for ref in template.property_groups:
-            effective_suffix = self._combine_suffixes(output.suffix, ref.suffix)
+            effective_suffix = self._effective_suffix(output.suffix, ref.suffix)
             if not self._condition_holds(ref.condition, item, context, effective_suffix):
                 continue
             prop_group = self.schema.get_property_group(ref.name)

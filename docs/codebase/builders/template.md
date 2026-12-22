@@ -33,7 +33,7 @@
 
 Template properties and vars overwrite earlier values. Fallbacks, presets and presetGroups only fill names still unset. In a propertyGroup, entries with `from` overwrite and literal values only fill unset names.
 
-Every condition and `from` source in steps 4 to 6 takes the output's suffix, or the reference's own suffix when it sets one (`_combine_suffixes`). See [Property slots and suffixes](../CONCEPTS.md#property-slots-and-suffixes).
+Every condition and `from` source in steps 4 to 6 takes the output's suffix, or the reference's own suffix when it sets one (`_effective_suffix`). See [Property slots and suffixes](../CONCEPTS.md#property-slots-and-suffixes).
 
 ## Processing controls
 
