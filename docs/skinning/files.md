@@ -50,7 +50,7 @@ See [Menus](menus.md) for full reference.
 | Section | Purpose |
 |---------|---------|
 | `<widget>` | Widget definitions |
-| `<groupings>` | Widget picker categories |
+| `<group>` | Widget picker categories |
 | `<overrides>` | Retired widget names |
 
 See [Widgets](widgets.md) for full reference.
@@ -62,6 +62,7 @@ See [Widgets](widgets.md) for full reference.
 | Section | Purpose |
 |---------|---------|
 | `<background>` | Background definitions |
+| `<group>` | Background picker categories |
 | `<overrides>` | Retired background names |
 
 See [Backgrounds](backgrounds.md) for full reference.
