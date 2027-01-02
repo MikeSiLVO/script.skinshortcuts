@@ -697,6 +697,7 @@ This enables creating button menus where each menu item becomes an individual bu
 | `condition` | No | Condition expression (see [Conditions](conditions.md)) |
 | `wrap` | No | If `true`, output as Kodi `<include>` element instead of unwrapping |
 | `insert` | No | Marker for submenu iteration, see [Submenu Items Iteration](#submenu-items-iteration) |
+| `allowEmpty` | No | With `insert` in a menu template, `true` builds the template for a menu item even when the insert has nothing to add, see [Empty Submenus](#empty-submenus) |
 
 **Text content:**
 
@@ -937,7 +938,27 @@ With corresponding items templates:
 
 ### Empty Submenus
 
-If a submenu doesn't exist or has no enabled items, its insert marker produces no output. When every insert in the template is empty for an item, that item produces no output from the template, controls and variables included. When at least one insert has enabled items, the rest of the template builds as normal.
+If a submenu doesn't exist or has no enabled items, its insert marker produces no output. When that is true of every insert marker in the template's own controls, the menu item produces no output from the template, controls and variables included. When at least one submenu has enabled items, the rest of the template builds as normal, even if `filter` leaves all of them out.
+
+Set `allowEmpty="true"` on an insert marker to build the rest of the template anyway. With several insert markers, one is enough:
+
+```xml
+<template include="Widgets" menu="mainmenu">
+  <controls>
+    <control type="grouplist" id="$MATH[index * 1000 + 400]">
+      <skinshortcuts>visibility</skinshortcuts>
+
+      <!-- The menu item's own widget -->
+      <control type="list" id="301">
+        <content>$PROPERTY[widgetPath]</content>
+      </control>
+
+      <!-- Widgets from its submenu, if any -->
+      <skinshortcuts insert="widgets" allowEmpty="true" />
+    </control>
+  </controls>
+</template>
+```
 
 ### Disabled Items
 
@@ -1002,7 +1023,7 @@ If your template outputs `<description>Automatically generated - no menu items m
 
 1. **Template condition** - If you have `<condition>someProperty</condition>`, ensure menu items have that property set
 2. **Submenu exists** - The submenu `{item}.{source}` must exist (e.g., `movies.widgets` for `source="widgets"`)
-3. **Submenu has items** - Empty submenus produce no output
+3. **Submenu has items** - Empty submenus produce no output unless an insert marker sets [`allowEmpty`](#empty-submenus)
 4. **Filter too restrictive** - If using `filter="..."`, some items may be excluded
 
 To build for every menu item that has the submenu, leave `<condition>` out of the menu template.

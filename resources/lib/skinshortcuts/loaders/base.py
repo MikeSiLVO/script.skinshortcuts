@@ -30,8 +30,8 @@ _ELEMENTS = {name.lower(): name for name in (
     "variableGroup",
 )}
 _ATTRIBUTES = {name.lower(): name for name in (
-    "buttonID", "controlType", "enableOn", "idPrefix", "noSuffix", "setFocus", "showIcons",
-    "showNone", "submenuPath", "templateOnly",
+    "allowEmpty", "buttonID", "controlType", "enableOn", "idPrefix", "noSuffix", "setFocus",
+    "showIcons", "showNone", "submenuPath", "templateOnly",
 )}
 # old name: (new name, file root, element), "" where any; a common word is held to its element
 _RENAMED = {

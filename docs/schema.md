@@ -593,7 +593,7 @@ Defines templates for generating skin includes. For detailed documentation, see 
 | `<propertyGroup/>` | template/items/submenu | `content` | `condition`, `suffix` | Apply property group |
 | `<variableGroup/>` | template/items | `content` | `condition`, `suffix` | Apply variable group |
 | `<controls>` | template/submenu | - | - | Control container |
-| `<skinshortcuts>` | controls | - | `include`, `condition`, `wrap`, `insert` | Special tag |
+| `<skinshortcuts>` | controls | - | `include`, `condition`, `wrap`, `insert`, `allowEmpty` | Special tag |
 | `<submenu>` | templates | - | `include`, `level`, `name` | Submenu template |
 
 ### Skinshortcuts Tag
@@ -605,6 +605,7 @@ Defines templates for generating skin includes. For detailed documentation, see 
 | `<skinshortcuts include="name" wrap="true" />` | Output as Kodi `<include>` |
 | `<skinshortcuts include="name" condition="prop" />` | Conditional include |
 | `<skinshortcuts insert="widgets" />` | Insert iteration over a submenu, expanding the matching `<template items="widgets">` body once per submenu item (filter/condition are set on that `<template items>` definition, not here) |
+| `<skinshortcuts insert="widgets" allowEmpty="true" />` | Build the rest of the menu template even when the submenu is empty |
 
 ### Dynamic Expressions
 

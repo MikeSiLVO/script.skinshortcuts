@@ -1,4 +1,4 @@
-"""Items inserts: an item with every insert empty builds nothing; a mistyped one is named."""
+"""Items inserts: an item with every insert empty builds only under allowEmpty; a typo is named."""
 
 from __future__ import annotations
 
@@ -67,6 +67,28 @@ def test_insert_with_every_submenu_item_disabled_counts_as_empty(
 ) -> None:
     built, _ = build(tmp_path, "<skinshortcuts insert='widgets' />", monkeypatch, disabled=True)
     assert built == []
+
+
+@pytest.mark.parametrize("disabled", [False, True])
+def test_allow_empty_builds_every_item(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, disabled: bool
+) -> None:
+    inserts = "<skinshortcuts insert='widgets' allowEmpty='true' />"
+    assert build(tmp_path, inserts, monkeypatch, disabled)[0] == ["movies", "music"]
+
+
+def test_allow_empty_on_one_insert_is_enough(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inserts = (
+        "<skinshortcuts insert='widgets' /><skinshortcuts insert='extras' allowEmpty='true' />"
+    )
+    assert build(tmp_path, inserts, monkeypatch)[0] == ["movies", "music"]
+
+
+def test_allow_empty_false_still_skips(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    inserts = "<skinshortcuts insert='widgets' allowEmpty='false' />"
+    assert build(tmp_path, inserts, monkeypatch)[0] == ["movies"]
 
 
 def test_mistyped_insert_beside_a_filled_one_is_notified(

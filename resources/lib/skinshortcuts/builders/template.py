@@ -1051,16 +1051,19 @@ class TemplateBuilder:
         return self._eval_condition(condition, item, context)
 
     def _has_required_submenus(self, template: Template, item: MenuItem) -> bool:
-        """True when any insert's submenu has enabled items, or the template has no insert."""
+        """True when an insert has enabled items or sets allowEmpty, or there are no inserts."""
         if template.controls is None:
             return True
 
-        insert_names = self._find_insert_names(template.controls)
-        if not insert_names:
+        markers = [m for m in template.controls.iter("skinshortcuts") if m.get("insert")]
+        if not markers:
             return True
 
-        for insert_name in insert_names:
-            items_def = self.schema.get_items_template(insert_name)
+        for marker in markers:
+            if get_bool(marker, "allowEmpty"):
+                return True
+
+            items_def = self.schema.get_items_template(marker.get("insert", ""))
             if not items_def:
                 continue
 
