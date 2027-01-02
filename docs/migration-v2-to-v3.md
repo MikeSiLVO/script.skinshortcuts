@@ -752,7 +752,7 @@ Items templates iterate over submenu items. They are defined separately and refe
     </controls>
   </template>
 
-  <!-- Regular template: uses insert marker to include items -->
+  <!-- Menu template: uses insert marker to include items -->
   <template include="Widgets">
     <condition>widgetType=custom</condition>
     <controls>
@@ -770,7 +770,7 @@ Items templates iterate over submenu items. They are defined separately and refe
 * `<template items="widgets">` - Defines an items template named "widgets"
 * `source="widgets"` - Looks up submenu `{parent.name}.widgets`
 * `filter` - Only include submenu items matching condition
-* `<skinshortcuts insert="widgets" />` - Insert marker in regular templates
+* `<skinshortcuts insert="widgets" />` - Insert marker in menu templates
 * `$PROPERTY[...]` - Submenu item properties
 * `$PARENT[...]` - Parent item properties
 

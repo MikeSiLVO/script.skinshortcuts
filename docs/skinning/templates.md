@@ -242,7 +242,7 @@ Differences between slots are handled via `suffix=.2` conditions in presets and 
 
 ### Menu Mode (Default)
 
-Iterates over menu items:
+A menu template iterates over menu items:
 
 ```xml
 <template include="MainMenu">
@@ -711,7 +711,7 @@ Menu templates build every marker. Raw templates build only `visibility`, submen
 
 ## Submenu Items Iteration
 
-Items templates iterate over submenu items, generating controls for each item. They are defined separately from regular templates and referenced via insert markers.
+Items templates iterate over submenu items, generating controls for each item. They are defined separately from menu templates and referenced via insert markers.
 
 ### Defining Items Templates
 
@@ -736,7 +736,7 @@ Items templates are defined at the root level using `<template items="name">`:
     </controls>
   </template>
 
-  <!-- Regular template that uses the items template -->
+  <!-- Menu template that uses the items template -->
   <template include="Widgets">
     <condition>widgetType=custom</condition>
     <controls>
@@ -761,7 +761,7 @@ Items templates are defined at the root level using `<template items="name">`:
 
 ### Insert Marker
 
-Use `<skinshortcuts insert="name" />` in regular templates to insert the items template output:
+Use `<skinshortcuts insert="name" />` in menu templates to insert the items template output:
 
 ```xml
 <controls>
@@ -771,7 +771,7 @@ Use `<skinshortcuts insert="name" />` in regular templates to insert the items t
 
 ### How It Works
 
-1. The regular template iterates over main menu items
+1. The menu template iterates over main menu items
 2. For each main menu item, `<skinshortcuts insert="widgets" />` finds the items template
 3. The items template looks up submenu `{parent.name}.{source}` (e.g., `movies.widgets`)
 4. For each submenu item, the items template controls are generated
@@ -825,7 +825,7 @@ Two property contexts are available within items templates:
 | `label` | Parent menu item label |
 | *custom* | Any property defined on the parent item |
 
-Slot suffixes do not apply inside items templates, since submenu items have no slots. The host
+Slot suffixes do not apply inside items templates, since submenu items have no slots. The menu
 template's output suffix is ignored there, and a `suffix=` on a `<preset>`, `<propertyGroup>` or
 `<variableGroup>` is ignored and reported.
 
@@ -986,7 +986,7 @@ When button 406 is clicked, the dialog switches to "widgets" mode. When that mod
   </controls>
 </template>
 
-<!-- Regular template with insert marker -->
+<!-- Menu template with insert marker -->
 <template include="Widgets">
   <controls>
     <skinshortcuts insert="widgets" />
@@ -1005,7 +1005,7 @@ If your template outputs `<description>Automatically generated - no menu items m
 3. **Submenu has items** - Empty submenus produce no output
 4. **Filter too restrictive** - If using `filter="..."`, some items may be excluded
 
-To build for every menu item that has the submenu, leave `<condition>` out of the regular template.
+To build for every menu item that has the submenu, leave `<condition>` out of the menu template.
 
 > **See also:** [When No Item Matches](#when-no-item-matches) for what happens to the template's variables.
 
